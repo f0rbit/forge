@@ -111,6 +111,36 @@ Forge exposes a single canonical debug surface gated by `boot({ debug: true })`.
 - **DELETED in v0.5.3 (BREAKING):** `pause_cmd`, `resume_cmd`, `tscale_cmd` from `src/palette/builtins.ts` — broken-by-design, replaced by the gate-resource versions above.
 - Note: render stage still freezes during pause — that's a separate forge-wide architectural change (decoupling render from `time.advance`).
 
+### Tier 5 (v0.5.4) — replay export
+
+Persistable replay round-trips driven from the palette. Composes the existing `snapshotter`, `replay.record`, and `replay.play` primitives behind two built-ins with `localStorage` as transport.
+
+- **`/replay-save <name>`** — calls `snapshotter.take` + `recorder.dump`, packages the result, writes JSON to `forge:replay:<app_id>:<name>`.
+- **`/replay-load <name>`** — reads the same key, validates against `replay_export_schema`, calls `snapshotter.restore`, then attaches a `replay.play` player so subsequent input is driven from the saved log.
+- Opt-in via `boot({ replay: { snapshotter: my_snap } })` — forge doesn't ship a default snapshotter; consumers register their components.
+- **`app_id?: string`** BootOpt for multi-app namespacing; defaults to `"default"`.
+- Commands register even when `replay.snapshotter` is absent — they return `"replay disabled: pass replay: { snapshotter } to boot()"` for discoverability rather than silently no-oping.
+- JSON payload shape: `{ version, app_id, name, timestamp, head_tick, snapshot, replay }`. Human-readable; inspect / mutate from devtools.
+- For consumers wiring their own palette (not using `boot()`), import `replay_builtins` from `@f0rbit/forge/debug` and pass `{ world, snapshotter, recorder, input, get_app_id, attach_player? }` directly.
+- **`localStorage` access is inlined** at the call site (~12 LOC `try { ls.setItem/getItem }`) — there is no exported `localstorage_store()` helper. Storage adapters across forge consumers are tracked as a deferred promotion candidate; consolidating prematurely would block independent evolution.
+
+Example:
+
+```ts
+import { boot } from "@f0rbit/forge/pixi";
+import { snapshotter } from "@f0rbit/forge";
+
+const snap = snapshotter()
+  .register(pos_c, pos_schema)
+  .register(vel_c, vel_schema);
+
+const app = (await boot({
+  mount: "#app",
+  app_id: "my-game",        // defaults to "default"
+  replay: { snapshotter: snap },
+})).value!;
+```
+
 ### Gotchas
 
 - **`BootOpts.debug` is the canonical gate.** The pre-existing custom-Debug-injection field was renamed to `BootOpts.debug_impl` (rarely used). `__dev__` is a back-compat alias for `debug: true` and gates every tier the same way.

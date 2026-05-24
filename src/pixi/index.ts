@@ -25,6 +25,9 @@ import { world as make_world } from "../world.ts";
 import { schedule as make_schedule } from "../schedule.ts";
 import { make_debug_surface, resolve_debug, type DebugSurfaceOpts } from "../debug/surface.ts";
 import { make_screenshot, noop_screenshot } from "./screenshot.ts";
+import { replay } from "../replay.ts";
+import type { Snapshotter } from "../snapshot.ts";
+import { replay_builtins } from "../debug/replay-export.ts";
 
 import { assets, type AssetError, type Assets_, type AssetsOpts, type AssetKind, type LoadValue } from "./assets.ts";
 import { browser_source, type BrowserSource, type BrowserSourceOpts } from "./input-browser.ts";
@@ -105,10 +108,19 @@ export type BootOpts = {
 	 * palette commands. Production builds should leave this `false` (default) — no
 	 * global is set, no commands are registered, and the heavy code paths tree-shake out.
 	 *
-	 * `true` enables every available tier (currently tiers 1 + 2). Pass an object to
+	 * `true` enables every available tier (1 + 2 + 3 + 4 + 5). Pass an object to
 	 * tune individual tiers, e.g. `{ global: false }` to keep `window.__forge` off.
 	 */
 	debug?: boolean | DebugSurfaceOpts;
+	app_id?: string;
+	/**
+	 * Replay export opt-in (tier 5). When `{ snapshotter }` is provided, boot wires
+	 * a recorder + the `/replay-save` and `/replay-load` palette commands. When
+	 * absent, the commands still register but return the explicit error
+	 * `"replay disabled: pass debug: { replay: { snapshotter } } to boot()"` for
+	 * discoverability.
+	 */
+	replay?: { snapshotter: Snapshotter };
 	/** @deprecated alias for `debug: true`. Prefer the canonical `debug` flag. */
 	__dev__?: boolean;
 };
@@ -236,6 +248,37 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		palette: pal,
 		get_ctx: () => ctx_obj,
 	});
+
+	const app_id = opts.app_id ?? "default";
+	let active_player: { detach: () => void } | null = null;
+	const recorder = opts.replay ? replay.record(inp, ctx_obj) : null;
+	if (opts.replay) {
+		for (const cmd of replay_builtins({
+			world: w,
+			snapshotter: opts.replay.snapshotter,
+			recorder,
+			input: inp,
+			get_app_id: () => app_id,
+			attach_player: doc => {
+				if (active_player) active_player.detach();
+				const player = replay.play(doc, inp, () => t.tick);
+				active_player = player;
+				return player;
+			},
+		})) {
+			pal.register(cmd);
+		}
+	} else {
+		for (const cmd of replay_builtins({
+			world: w,
+			snapshotter: null,
+			recorder: null,
+			input: inp,
+			get_app_id: () => app_id,
+		})) {
+			pal.register(cmd);
+		}
+	}
 
 	const pos = opts.pos ?? pos_c;
 	sch.add("post", follow_system(pos), "forge.follow");
