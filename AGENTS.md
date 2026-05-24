@@ -83,23 +83,45 @@ app.render.world (Container)           [no transform; DESIGN/VIEW pixel space]
 
 See [Concepts → Coordinate systems](./docs/concepts/coords/) for the canonical canvas↔world↔cell helpers (`event_to_world`, `screen_to_world`, `cell_to_world`, etc.). **Never reimplement fit-scale math.**
 
-## Debug surface
+## Debug surface (v0.5.1+)
 
 Forge exposes a single canonical debug surface gated by `boot({ debug: true })`. Production builds pay zero cost: the gate early-returns in `make_debug_surface`, no `window.__forge` is installed, no palette commands are registered.
 
-### Tiers
+### Tier 1+2 (v0.5.1) — screenshot + globals
 
-- **Tier 1 — screenshot API.** `App.screenshot()` is always present (`noop` when `debug: false`). `make_screenshot({ renderer, target })` returns a `() => Promise<Blob>` that tries `renderer.extract.image(target)` first, falls back to `renderer.extract.canvas(target).toBlob(...)`, and emits an empty `image/png` Blob if both fail — callers don't feature-detect.
-- **Tier 2 — globals + palette commands.** When `debug: true`, `globalThis.__forge = { world, res, schedule, time, rng, palette, screenshot }` and the palette registers `/screenshot` and `/dump-state`. `/screenshot --console` base64-encodes the PNG and logs a `data:image/png;base64,…` URL for Chrome DevTools MCP to scrape. Pass `{ global: false }` to suppress the global. The disposer unregisters commands + deletes `__forge`.
-- **Tier 3 — programmatic palette.** `Palette.run(line): Promise<string>` drives the palette without keyboard events. `boot()` calls `pal.bind_ctx(() => ctx_obj)` so MCP can do `await window.__forge.palette.run("grant-xp 100")`. Errors are formatted (`unknown:` / `parse:` / `args:` / `error:`) — `run` always resolves to a string. Use `palette.exec(line, ctx)` directly when you need the structured `Result<string, CommandError>`.
+- **`App.screenshot(): Promise<Blob>`** — always present (`noop` when `debug: false`). `make_screenshot({ renderer, target })` tries `renderer.extract.image(target)` first, falls back to `renderer.extract.canvas(target).toBlob(...)`, and emits an empty `image/png` Blob if both fail — callers don't feature-detect.
+- **`window.__forge = { app, world, res, schedule, time, rng, palette, screenshot }`** (single global per page) — set when `debug: true`. Pass `{ global: false }` to suppress.
+- **`/screenshot`** (default download) **+ `/screenshot --console`** (base64 `data:image/png;base64,…` URL to console, for Chrome DevTools MCP to scrape).
+- **`/dump-state`** — world entity counts + resource snapshot to console as JSON.
+- The disposer unregisters commands + deletes `__forge`.
+
+### Tier 3 (v0.5.2) — programmatic palette
+
+- **`palette.run(line): Promise<string>`** — async wrapper around `palette.exec`, returns the formatted result line. Errors come back as `unknown:` / `parse:` / `args:` / `error:` strings; `run` never throws and always resolves to a string. Use `palette.exec(line, ctx)` directly when you need the structured `Result<string, CommandError>`.
+- Exposed at `__forge.palette.run` automatically — `__forge.palette` IS the live Palette instance, so any method added to the Palette type appears on `__forge.palette` with no extra plumbing in `make_debug_surface`.
+- `boot()` calls `pal.bind_ctx(() => ctx_obj)` so MCP can do `await window.__forge.palette.run("grant-xp 100")` end-to-end.
+
+### Tier 4 (v0.5.3) — time controls
+
+- **`/pause` / `/resume`** — flip `debug_pause_r.value`. When paused, the `App.tick` wrapper short-circuits and `time.advance` is NOT called. Render-stage systems still tick (visuals stay responsive).
+- **`/step [n=1]`** — only valid while paused; temporarily clears the gate, runs N internal ticks, re-pauses.
+- **`/slowmo <factor>`** — `slowmo_r.factor` multiplies `real_dt` before it reaches `time.advance`. `factor = 0` is effectively a pause via zero accumulator advancement; `factor = 1` is normal.
+- **`/normal`** (and `/resume`) reset the slowmo factor to 1.
+- Uses an `App.tick` wrapper (skip `time.advance` when `debug_pause_r.value === true`) — NOT `time.scale = 0` (per the gate-resource pattern; the `time.scale = 0` anti-pattern's release-system trap is documented at echo AGENTS.md "Game-state gates").
+- **DELETED in v0.5.3 (BREAKING):** `pause_cmd`, `resume_cmd`, `tscale_cmd` from `src/palette/builtins.ts` — broken-by-design, replaced by the gate-resource versions above.
+- Note: render stage still freezes during pause — that's a separate forge-wide architectural change (decoupling render from `time.advance`).
 
 ### Gotchas
 
-- **`BootOpts.debug` is the canonical gate** for tiers 1–3. The pre-existing custom-Debug-injection field was renamed to `BootOpts.debug_impl` (rarely used). `__dev__` is a back-compat alias for `debug: true`.
+- **`BootOpts.debug` is the canonical gate.** The pre-existing custom-Debug-injection field was renamed to `BootOpts.debug_impl` (rarely used). `__dev__` is a back-compat alias for `debug: true` and gates every tier the same way.
 - **Non-determinism in `src/debug/` is allowed but must be annotated.** `Date.now()` for screenshot filenames, `console.log` for `/dump-state` and `/screenshot --console` — all carry `// non-deterministic-ok: debug palette command`. The `tools/no-throws.ts` lint enforces the annotation.
 - **Result handling stays internal.** `make_debug_surface` uses `@f0rbit/corpus` Result through; the user-facing API boundary flattens to Blob / Promise<string>. No throws.
 - **`palette.run` requires `bind_ctx` first.** Called before binding (e.g. on a freestanding `palette()` instance with no boot), it resolves to a clear error string rather than throwing.
-- **The `__forge.palette` reference IS the live Palette instance.** Adding methods (e.g. `.run` in Tier 3) to the Palette type makes them automatically appear on `__forge.palette` — no separate plumbing in `make_debug_surface`.
+- **Gate-resource pattern, NOT `time.scale = 0`.** `time.advance(real_dt, each)` increments the accumulator by `real_dt * scale`. With `scale = 0`, the accumulator never fills, `sch.tick` never fires, and any release system that's supposed to restore `scale = 1` never runs — permanent freeze. The Tier 4 wrapper sits at `App.tick` and either skips the call entirely (pause) or scales the `real_dt` argument (slowmo). `ctx.time.scale` is never mutated. Downstream subsystems that need their own paused-state for gameplay (level-up modal, dialogue freeze, hitstop) should follow the same shape: a gate resource + early-return in gameplay systems + the release system MUST NOT gate on itself. See echo AGENTS.md "Game-state gates" and arena FRICTION §1.
+
+### Headless-pixi helper
+
+`test/helpers/headless-pixi.ts` — call `install_headless_pixi()` at the top of any test that boots a real `App`. Extracted in v0.5.1 from `test/pixi/render.test.ts`.
 
 ## Pixi v8 gotchas
 

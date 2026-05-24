@@ -113,12 +113,6 @@ describe("Phase 4 deliverable — palette.exec save/load roundtrip", () => {
 		expect(after_hash).toBe(before_hash);
 	});
 
-	test("exec('time 0.25', ctx) — tscale built-in modifies time.scale", async () => {
-		const rig = make_rig(0);
-		await rig.p.exec("tscale 0.25", rig.ctx);
-		expect(rig.ctx.time.scale).toBe(0.25);
-	});
-
 	test("debug commands accumulate in buffer and drain on render-stage tick", () => {
 		const rig = make_rig(0);
 		rig.ctx.debug.line({ x: 0, y: 0 }, { x: 1, y: 0 }, "red");
