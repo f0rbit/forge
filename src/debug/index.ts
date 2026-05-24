@@ -9,3 +9,5 @@ export type {
 	ComponentInspection,
 	Inspection,
 } from "./types.ts";
+export { make_debug_surface, resolve_debug } from "./surface.ts";
+export type { DebugSurfaceOpts, ResolvedDebugOpts, DebugSurface, DebugSurfaceDeps, ForgeGlobal } from "./surface.ts";

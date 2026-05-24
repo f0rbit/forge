@@ -1,0 +1,122 @@
+---
+title: Debug Surface
+description: "boot({ debug: true }) gates a tree-shakeable, AI-friendly surface for screenshots, state inspection, and palette automation"
+---
+
+`boot({ debug: true })` opts into a canonical debug surface — `app.screenshot()`, the `window.__forge` global, and two new palette commands. Production builds (default `debug: false`) pay no cost: nothing is set on the global, no commands register, and the heavy code paths aren't exercised.
+
+This page covers Tier 1 (screenshot) and Tier 2 (state inspection). Time controls (`/pause`, `/step`, `/slowmo`) and replay export ship in later forge minors.
+
+## Enabling
+
+```ts
+import { boot } from "@f0rbit/forge/pixi";
+import { is_dev } from "@f0rbit/forge/debug";
+
+const app = (await boot({
+  mount: "#game",
+  debug: is_dev(),
+})).value!;
+```
+
+`is_dev()` auto-detects via `__DEV__` or `NODE_ENV !== "production"`. Pass an object to tune individual tiers:
+
+```ts
+boot({
+  mount: "#game",
+  debug: { global: false, screenshot: true },
+});
+```
+
+| Field | Default | Effect |
+|---|---|---|
+| `global` | `true` | Install `window.__forge`. Set `false` for multi-app pages. |
+| `screenshot` | `true` | Wire `app.screenshot()` + `/screenshot` palette command. |
+
+`debug: true` is shorthand for `{ global: true, screenshot: true }`.
+
+## Tier 1 — Screenshot
+
+`app.screenshot()` extracts the current frame as a PNG `Blob` via `renderer.extract.image(app.stage)`. No `preserveDrawingBuffer: true` is needed — Pixi re-renders the stage into an offscreen `RenderTexture` to perform the extract.
+
+```ts
+const blob = await app.screenshot();
+console.log(blob.type, blob.size); // "image/png", <bytes>
+```
+
+`screenshot` is always present on `App`. When `debug: false`, it returns an empty `image/png` Blob — callers do not need to feature-detect. When `debug: true`, the implementation tries `extract.image` first, then `extract.canvas` as a fallback if the first path fails.
+
+### `/screenshot` palette command
+
+```text
+> screenshot
+downloaded forge-1716583012345.png (4218 bytes)
+
+> screenshot --console
+logged data url (4218 bytes)
+```
+
+`/screenshot` triggers a browser download via a transient `<a download>`. `/screenshot --console` base64-encodes the Blob and logs `data:image/png;base64,...` to the console — useful when driving forge via the Chrome DevTools MCP (scrape the most recent console message for the URL).
+
+## Tier 2 — State inspection
+
+When `debug: true`, forge sets a single global on `window`:
+
+```ts
+declare global {
+  interface Window {
+    __forge?: {
+      world: World;
+      res: Resources;
+      schedule: Schedule;
+      time: Time;
+      rng: Rng;
+      palette: Palette;
+      screenshot: () => Promise<Blob>;
+    };
+  }
+}
+```
+
+This is single-app — one global per page. Multi-app consumers pass `debug: { global: false }` and reach the surface through their captured `App` handles instead.
+
+### `/dump-state` palette command
+
+```text
+> dump-state
+[forge:dump-state] {
+  "entities": 42,
+  "components": { "pos": 42, "vel": 12, "hp": 8 },
+  "resources": {},
+  "time": { "tick": 1284, "scale": 1, "fixed_dt": 0.0166... }
+}
+```
+
+Returns the JSON string as the command result; also `console.log`s it. The "resources" map is populated only if `Resources` exposes a `__dump__` helper (none today — placeholder for a future tier).
+
+## Production cost contract
+
+| Surface | `debug: false` (default) | `debug: true` |
+|---|---|---|
+| `window.__forge` | `undefined` | populated |
+| `app.screenshot()` | empty-Blob no-op | extracts via Pixi renderer |
+| `/screenshot`, `/dump-state` palette commands | not registered | registered |
+
+The `make_debug_surface` factory is invoked unconditionally inside `boot()` but its body early-returns when `enabled: false`, so no global mutation, no palette registration, no runtime cost beyond a single resolve-and-branch.
+
+## MCP automation pattern
+
+For AI-driven visual smoke tests via the Chrome DevTools MCP:
+
+```js
+// 1. load the page, wait for __forge:
+await page.waitForFunction(() => Boolean(window.__forge));
+
+// 2. drive the palette via console eval:
+await page.evaluate(() => window.__forge.palette.exec("screenshot --console", null));
+
+// 3. scrape the most recent console message for "[forge:screenshot]" — the second
+//    argument is a `data:image/png;base64,...` URL ready to attach to your test report.
+```
+
+Note `palette.exec(line, ctx)` requires a `Ctx` argument today; a programmatic `palette.run(line)` that pre-binds the boot-time `Ctx` lands in the next forge minor.

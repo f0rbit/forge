@@ -97,6 +97,7 @@ export default defineConfig({
 				{
 					label: "Debug",
 					items: [
+						{ label: "Debug Surface",     slug: "debug/surface" },
 						{ label: "Frame Buffer",      slug: "debug/frame-buffer" },
 						{ label: "Per-Entity Pins",   slug: "debug/pins" },
 						{ label: "Inspector",         slug: "debug/inspector" },

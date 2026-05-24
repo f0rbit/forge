@@ -22,6 +22,8 @@ import { debug as make_debug } from "../debug/debug.ts";
 import { palette as make_palette } from "../palette/palette.ts";
 import { world as make_world } from "../world.ts";
 import { schedule as make_schedule } from "../schedule.ts";
+import { make_debug_surface, resolve_debug, type DebugSurfaceOpts } from "../debug/surface.ts";
+import { make_screenshot, noop_screenshot } from "./screenshot.ts";
 
 import { assets, type AssetError, type Assets_, type AssetsOpts, type AssetKind, type LoadValue } from "./assets.ts";
 import { browser_source, type BrowserSource, type BrowserSourceOpts } from "./input-browser.ts";
@@ -88,7 +90,7 @@ export type BootOpts = {
 	rng?: Rng;
 	res?: Resources;
 	input?: Input;
-	debug?: Debug;
+	debug_impl?: Debug;
 	palette?: Palette;
 	bindings?: Bindings;
 	engine_store?: EngineStore;
@@ -96,6 +98,17 @@ export type BootOpts = {
 	window?: { width: number; height: number };
 	assets?: readonly AssetSpec[];
 	pos?: Component<{ x: number; y: number }>;
+	/**
+	 * Debug surface gate. When truthy, boot enables the canonical debug surface:
+	 * `app.screenshot()`, `window.__forge` global, and the `/screenshot` + `/dump-state`
+	 * palette commands. Production builds should leave this `false` (default) — no
+	 * global is set, no commands are registered, and the heavy code paths tree-shake out.
+	 *
+	 * `true` enables every available tier (currently tiers 1 + 2). Pass an object to
+	 * tune individual tiers, e.g. `{ global: false }` to keep `window.__forge` off.
+	 */
+	debug?: boolean | DebugSurfaceOpts;
+	/** @deprecated alias for `debug: true`. Prefer the canonical `debug` flag. */
 	__dev__?: boolean;
 };
 
@@ -119,6 +132,13 @@ export type App = {
 	dispose: () => void;
 	canvas: () => HTMLCanvasElement | null;
 	ctx: () => Ctx;
+	/**
+	 * Capture the current frame as a PNG Blob. Always present on `App`; when
+	 * `boot({ debug: false })` (the default), returns an empty Blob — callers do
+	 * not need to feature-detect. When `debug: true`, returns a Blob extracted
+	 * from the composited `surface_sprite` via `renderer.extract.image`.
+	 */
+	screenshot: () => Promise<Blob>;
 };
 
 const resolve_mount = (mount: HTMLElement | string): Result<HTMLElement, BootError> => {
@@ -146,8 +166,11 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	const r = opts.rng ?? make_rng(1);
 	const res = opts.res ?? make_resources();
 	const inp = opts.input ?? make_input(opts.bindings);
-	const dbg = opts.debug ?? make_debug();
+	const dbg = opts.debug_impl ?? make_debug();
 	const pal = opts.palette ?? make_palette();
+
+	const debug_opts = resolve_debug(opts.debug ?? (opts.__dev__ === true ? true : undefined));
+	const dev_flag = debug_opts.enabled || opts.__dev__ === true;
 
 	if (opts.bindings) inp.bind(opts.bindings);
 
@@ -203,7 +226,7 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		store: opts.engine_store,
 	};
 
-	const dbg_sys = debug_pixi({ overlay: render.debug_overlay, dev: opts.__dev__ });
+	const dbg_sys = debug_pixi({ overlay: render.debug_overlay, dev: dev_flag });
 	const pal_ui = palette_pixi({
 		overlay: render.palette_overlay,
 		palette: pal,
@@ -243,6 +266,20 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		raf_id = null;
 	};
 
+	const screenshot = debug_opts.enabled && debug_opts.screenshot
+		? make_screenshot({ renderer: render.app.renderer, target: render.app.stage })
+		: noop_screenshot();
+
+	const surface = make_debug_surface({
+		world: w,
+		res,
+		schedule: sch,
+		time: t,
+		rng: r,
+		palette: pal,
+		screenshot,
+	}, debug_opts);
+
 	const app_handle: App = {
 		app: render.app,
 		world: w,
@@ -262,12 +299,14 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		stop,
 		dispose: () => {
 			stop();
+			surface.dispose();
 			pal_ui.dispose();
 			source.dispose();
 			render.dispose();
 		},
 		canvas: render.canvas,
 		ctx: () => ctx_obj,
+		screenshot,
 	};
 
 	return ok(app_handle);
