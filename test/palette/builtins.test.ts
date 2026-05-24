@@ -52,20 +52,17 @@ describe("palette built-ins", () => {
 		if (!r.ok) expect(r.error.kind).toBe("runtime");
 	});
 
-	test("pause sets time.scale to 0 and resume restores it", async () => {
+	test("legacy pause/resume/tscale commands are deleted (replaced by debug/time-controls)", async () => {
 		const rig = make_rig();
-		rig.ctx.time.scale = 2.0;
-		await rig.p.exec("pause", rig.ctx);
-		expect(rig.ctx.time.scale).toBe(0);
-		await rig.p.exec("resume", rig.ctx);
-		expect(rig.ctx.time.scale).toBe(2.0);
-	});
-
-	test("tscale sets time.scale to provided number", async () => {
-		const rig = make_rig();
-		const r = await rig.p.exec("tscale 0.25", rig.ctx);
-		expect(r.ok).toBe(true);
-		expect(rig.ctx.time.scale).toBe(0.25);
+		const pause = await rig.p.exec("pause", rig.ctx);
+		expect(pause.ok).toBe(false);
+		if (!pause.ok) expect(pause.error.kind).toBe("unknown_command");
+		const resume = await rig.p.exec("resume", rig.ctx);
+		expect(resume.ok).toBe(false);
+		if (!resume.ok) expect(resume.error.kind).toBe("unknown_command");
+		const tscale = await rig.p.exec("tscale 0.25", rig.ctx);
+		expect(tscale.ok).toBe(false);
+		if (!tscale.ok) expect(tscale.error.kind).toBe("unknown_command");
 	});
 
 	test("bind adds a key trigger for an action", async () => {

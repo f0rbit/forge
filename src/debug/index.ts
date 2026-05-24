@@ -1,5 +1,17 @@
 export { debug, debug_noop, is_dev } from "./debug.ts";
 export type { Debug, DebugOpts } from "./debug.ts";
+export {
+	debug_pause_r,
+	slowmo_r,
+	time_controls_cmds,
+	make_time_controls,
+} from "./time-controls.ts";
+export type {
+	DebugPause,
+	Slowmo,
+	TimeControls,
+	TimeControlsDeps,
+} from "./time-controls.ts";
 export type {
 	Color,
 	DebugCmd,

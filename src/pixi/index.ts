@@ -14,6 +14,7 @@ import type { Palette } from "../palette/palette.ts";
 import type { EngineStore } from "../storage/engine-store.ts";
 import type { AtlasRegistry } from "../anim.ts";
 import { atlas_registry_r } from "../anim.ts";
+import { make_time_controls, type TimeControls } from "../debug/time-controls.ts";
 import { input as make_input } from "../input/input.ts";
 import { time as make_time } from "../time.ts";
 import { rng as make_rng } from "../rng.ts";
@@ -139,6 +140,7 @@ export type App = {
 	 * from the composited `surface_sprite` via `renderer.extract.image`.
 	 */
 	screenshot: () => Promise<Blob>;
+	time_controls?: TimeControls;
 };
 
 const resolve_mount = (mount: HTMLElement | string): Result<HTMLElement, BootError> => {
@@ -247,9 +249,30 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	const win = (globalThis as { requestAnimationFrame?: (cb: (t: number) => void) => number; cancelAnimationFrame?: (h: number) => void });
 	let last_real_t = 0;
 
-	const tick = (real_dt: number): void => {
+	const raw_tick = (real_dt: number): void => {
 		t.advance(real_dt, () => sch.tick(w, ctx_obj));
 	};
+
+	let time_controls: TimeControls | undefined;
+	let tick: (real_dt: number) => void = raw_tick;
+
+	if (dev_flag) {
+		const tc = make_time_controls(
+			{
+				res,
+				tick_once: (fixed_dt: number) => raw_tick(fixed_dt),
+				fixed_dt: () => t.fixed_dt,
+			},
+			pal.register,
+			pal.unregister,
+		);
+		time_controls = tc;
+		tick = (real_dt: number): void => {
+			if (tc.is_paused()) return;
+			const factor = tc.slowmo_factor();
+			raw_tick(real_dt * factor);
+		};
+	}
 
 	const loop = (now: number): void => {
 		const dt = last_real_t === 0 ? 1 / 60 : Math.max(0, (now - last_real_t) / 1000);
@@ -301,6 +324,7 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		stop,
 		dispose: () => {
 			stop();
+			if (time_controls) time_controls.dispose();
 			surface.dispose();
 			pal_ui.dispose();
 			source.dispose();
@@ -309,6 +333,7 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		canvas: render.canvas,
 		ctx: () => ctx_obj,
 		screenshot,
+		time_controls,
 	};
 
 	return ok(app_handle);

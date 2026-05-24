@@ -13,7 +13,6 @@ export type BuiltinDeps = {
 };
 
 const slot_args = z.tuple([z.string()]);
-const number_args = z.tuple([z.number()]);
 const empty_args = z.tuple([]);
 const action_args = z.tuple([z.string()]);
 const action_key_args = z.tuple([z.string(), z.string()]);
@@ -51,39 +50,6 @@ const load_cmd = (deps: BuiltinDeps): Command<readonly [Slot]> => ({
 		const restored = deps.snapshotter.restore(deps.world, loaded.value, { time: ctx.time, rng: ctx.rng, res: ctx.res });
 		if (!restored.ok) return err({ kind: "runtime", message: `restore failed: ${restored.error.kind}` });
 		return ok(`loaded from slot:${slot}`);
-	},
-});
-
-let prior_scale = 1;
-
-const pause_cmd = (): Command<readonly []> => ({
-	name: "pause",
-	desc: "pause simulation (sets time.scale to 0)",
-	args: empty_args,
-	run: (_a, ctx) => {
-		if (ctx.time.scale !== 0) prior_scale = ctx.time.scale;
-		ctx.time.scale = 0;
-		return ok("paused");
-	},
-});
-
-const resume_cmd = (): Command<readonly []> => ({
-	name: "resume",
-	desc: "resume simulation",
-	args: empty_args,
-	run: (_a, ctx) => {
-		ctx.time.scale = prior_scale || 1;
-		return ok(`resumed at scale ${ctx.time.scale}`);
-	},
-});
-
-const tscale_cmd = (): Command<readonly [number]> => ({
-	name: "tscale",
-	desc: "set time.scale",
-	args: number_args,
-	run: ([scale], ctx) => {
-		ctx.time.scale = scale;
-		return ok(`time.scale=${scale}`);
 	},
 });
 
@@ -166,9 +132,6 @@ const dbg_cmd = (): Command<DbgArgs> => ({
 export const builtins = (deps: BuiltinDeps): readonly Command<any>[] => [
 	save_cmd(deps),
 	load_cmd(deps),
-	pause_cmd(),
-	resume_cmd(),
-	tscale_cmd(),
 	bind_cmd(),
 	unbind_cmd(),
 	inspect_cmd(deps),

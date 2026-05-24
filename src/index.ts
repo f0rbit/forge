@@ -61,8 +61,8 @@ export type {
 	Prefs,
 } from "./storage/index.ts";
 
-export { debug, debug_noop, is_dev } from "./debug/index.ts";
-export type { Debug, DebugOpts, DebugCmd, DebugStats, Pin, PinKind, Color, Inspection, ComponentInspection } from "./debug/index.ts";
+export { debug, debug_noop, is_dev, debug_pause_r, slowmo_r, time_controls_cmds, make_time_controls } from "./debug/index.ts";
+export type { Debug, DebugOpts, DebugCmd, DebugStats, Pin, PinKind, Color, Inspection, ComponentInspection, DebugPause, Slowmo, TimeControls, TimeControlsDeps } from "./debug/index.ts";
 
 export { palette, palette_noop, builtins, tokenise, parse_line, fuzzy_score, fuzzy_rank } from "./palette/index.ts";
 export type { Palette, PaletteOpts, Command, CommandError, CommandRunner, SearchHit, BuiltinDeps, ParsedLine } from "./palette/index.ts";
