@@ -16,3 +16,14 @@ p.open();           // → boolean
 ```
 
 In headless tests you drive it directly via `palette.exec("save run-1", ctx)` — no UI required.
+
+## Programmatic `run`
+
+When booted with `debug: true`, `palette.run(line)` resolves to the same result string the on-screen palette displays — no `ctx` argument, no keyboard events. `boot()` wires `bind_ctx(() => ctx)` so MCP / Chrome DevTools can drive the palette from outside:
+
+```js
+await window.__forge.palette.run("grant-xp 100");
+await window.__forge.palette.run("dump-state");
+```
+
+Errors are formatted (`unknown:`, `parse:`, `args:`, `error:`) rather than thrown — `run` always resolves to a string. Use `exec` directly when you need the structured `Result<string, CommandError>`.

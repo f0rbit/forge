@@ -83,6 +83,24 @@ app.render.world (Container)           [no transform; DESIGN/VIEW pixel space]
 
 See [Concepts → Coordinate systems](./docs/concepts/coords/) for the canonical canvas↔world↔cell helpers (`event_to_world`, `screen_to_world`, `cell_to_world`, etc.). **Never reimplement fit-scale math.**
 
+## Debug surface
+
+Forge exposes a single canonical debug surface gated by `boot({ debug: true })`. Production builds pay zero cost: the gate early-returns in `make_debug_surface`, no `window.__forge` is installed, no palette commands are registered.
+
+### Tiers
+
+- **Tier 1 — screenshot API.** `App.screenshot()` is always present (`noop` when `debug: false`). `make_screenshot({ renderer, target })` returns a `() => Promise<Blob>` that tries `renderer.extract.image(target)` first, falls back to `renderer.extract.canvas(target).toBlob(...)`, and emits an empty `image/png` Blob if both fail — callers don't feature-detect.
+- **Tier 2 — globals + palette commands.** When `debug: true`, `globalThis.__forge = { world, res, schedule, time, rng, palette, screenshot }` and the palette registers `/screenshot` and `/dump-state`. `/screenshot --console` base64-encodes the PNG and logs a `data:image/png;base64,…` URL for Chrome DevTools MCP to scrape. Pass `{ global: false }` to suppress the global. The disposer unregisters commands + deletes `__forge`.
+- **Tier 3 — programmatic palette.** `Palette.run(line): Promise<string>` drives the palette without keyboard events. `boot()` calls `pal.bind_ctx(() => ctx_obj)` so MCP can do `await window.__forge.palette.run("grant-xp 100")`. Errors are formatted (`unknown:` / `parse:` / `args:` / `error:`) — `run` always resolves to a string. Use `palette.exec(line, ctx)` directly when you need the structured `Result<string, CommandError>`.
+
+### Gotchas
+
+- **`BootOpts.debug` is the canonical gate** for tiers 1–3. The pre-existing custom-Debug-injection field was renamed to `BootOpts.debug_impl` (rarely used). `__dev__` is a back-compat alias for `debug: true`.
+- **Non-determinism in `src/debug/` is allowed but must be annotated.** `Date.now()` for screenshot filenames, `console.log` for `/dump-state` and `/screenshot --console` — all carry `// non-deterministic-ok: debug palette command`. The `tools/no-throws.ts` lint enforces the annotation.
+- **Result handling stays internal.** `make_debug_surface` uses `@f0rbit/corpus` Result through; the user-facing API boundary flattens to Blob / Promise<string>. No throws.
+- **`palette.run` requires `bind_ctx` first.** Called before binding (e.g. on a freestanding `palette()` instance with no boot), it resolves to a clear error string rather than throwing.
+- **The `__forge.palette` reference IS the live Palette instance.** Adding methods (e.g. `.run` in Tier 3) to the Palette type makes them automatically appear on `__forge.palette` — no separate plumbing in `make_debug_surface`.
+
 ## Pixi v8 gotchas
 
 Patterns that have repeatedly tripped up forge contributors and consumers. Bake these in — they don't surface as errors, they surface as silent visual failures.

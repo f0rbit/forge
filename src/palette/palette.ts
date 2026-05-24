@@ -9,6 +9,8 @@ export type PaletteOpts = {
 	history_size?: number;
 };
 
+export type CtxProvider = () => Ctx;
+
 export type Palette = {
 	register: <A>(c: Command<A>) => void;
 	unregister: (name: string) => boolean;
@@ -16,6 +18,8 @@ export type Palette = {
 	get: (name: string) => Command<unknown> | undefined;
 	search: (query: string) => readonly SearchHit[];
 	exec: (line: string, ctx: Ctx) => Promise<Result<string, CommandError>>;
+	bind_ctx: (provider: CtxProvider) => void;
+	run: (line: string) => Promise<string>;
 	history: () => readonly string[];
 	clear_history: () => void;
 	recall: (offset: number) => string | undefined;
@@ -32,11 +36,19 @@ const validate = <A>(cmd: Command<A>, argv: readonly string[]): Result<A, Comman
 	return err({ kind: "validation", issues });
 };
 
+const format_err = (e: CommandError): string => {
+	if (e.kind === "unknown_command") return `unknown: ${e.name}`;
+	if (e.kind === "parse") return `parse: ${e.message}`;
+	if (e.kind === "validation") return `args: ${e.issues.join(", ")}`;
+	return `error: ${e.message}`;
+};
+
 export const palette = (opts?: PaletteOpts): Palette => {
 	const max_history = opts?.history_size ?? 100;
 	const registry = new Map<string, Command<unknown>>();
 	const history_buf: string[] = [];
 	let opened = false;
+	let ctx_provider: CtxProvider | null = null;
 
 	const push_history = (line: string): void => {
 		history_buf.push(line);
@@ -65,6 +77,15 @@ export const palette = (opts?: PaletteOpts): Palette => {
 			push_history(line);
 			const out = await cmd.run(args.value, ctx);
 			return out;
+		},
+		bind_ctx: provider => {
+			ctx_provider = provider;
+		},
+		run: async line => {
+			if (!ctx_provider) return "error: palette has no ctx bound (call palette.bind_ctx first, or boot with debug: true)";
+			const r = await api.exec(line, ctx_provider());
+			if (r.ok) return r.value;
+			return format_err(r.error);
 		},
 		history: () => history_buf.slice(),
 		clear_history: () => {

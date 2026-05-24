@@ -226,6 +226,8 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 		store: opts.engine_store,
 	};
 
+	pal.bind_ctx(() => ctx_obj);
+
 	const dbg_sys = debug_pixi({ overlay: render.debug_overlay, dev: dev_flag });
 	const pal_ui = palette_pixi({
 		overlay: render.palette_overlay,
