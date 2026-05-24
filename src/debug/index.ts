@@ -23,3 +23,17 @@ export type {
 } from "./types.ts";
 export { make_debug_surface, resolve_debug } from "./surface.ts";
 export type { DebugSurfaceOpts, ResolvedDebugOpts, DebugSurface, DebugSurfaceDeps, ForgeGlobal } from "./surface.ts";
+
+export {
+	replay_builtins,
+	replay_export_schema,
+	replay_storage_key,
+	REPLAY_EXPORT_VERSION,
+} from "./replay-export.ts";
+export type {
+	ReplayExport,
+	ReplayExportError,
+	ReplayBuiltinDeps,
+	ReplayStorage,
+	ReplayAttachPlayer,
+} from "./replay-export.ts";
