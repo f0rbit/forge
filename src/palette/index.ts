@@ -1,5 +1,5 @@
 export { palette, palette_noop } from "./palette.ts";
-export type { Palette, PaletteOpts } from "./palette.ts";
+export type { Palette, PaletteOpts, CtxProvider } from "./palette.ts";
 export { builtins } from "./builtins.ts";
 export type { BuiltinDeps } from "./builtins.ts";
 export { tokenise, parse_line, coerce_arg } from "./parser.ts";
