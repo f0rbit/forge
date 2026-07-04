@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Container } from "pixi.js";
+import { Container, Text } from "pixi.js";
 import { world, time, rng, resources, input, palette_noop, debug, type Ctx } from "../../src/index.ts";
 import { vec2 } from "../../src/math.ts";
 import { debug_pixi } from "../../src/pixi/index.ts";
@@ -48,6 +48,42 @@ describe("debug_pixi", () => {
 		const ctx = make_ctx(dbg);
 		sys(w, ctx);
 		expect(overlay.children.length).toBe(before);
+	});
+
+	test("stats HUD anchors bottom-left when a view getter is provided", () => {
+		const overlay = new Container();
+		let h = 360;
+		debug_pixi({ overlay, dev: true, view: () => ({ width: 640, height: h }) });
+		const hud = overlay.children.find(c => c instanceof Text) as Text;
+		expect(hud.position.x).toBe(8);
+		expect(hud.position.y).toBe(352);
+		expect(hud.anchor.y).toBe(1);
+	});
+
+	test("stats HUD re-anchors when the canvas height changes", () => {
+		const w = world();
+		const overlay = new Container();
+		const dbg = debug({ enabled: true, dev: true });
+		let h = 360;
+		const sys = debug_pixi({ overlay, dev: true, view: () => ({ width: 640, height: h }) });
+		const ctx = make_ctx(dbg);
+		const hud = overlay.children.find(c => c instanceof Text) as Text;
+
+		sys(w, ctx);
+		expect(hud.position.y).toBe(352);
+
+		h = 720;
+		sys(w, ctx);
+		expect(hud.position.y).toBe(712);
+	});
+
+	test("stats HUD falls back to top-left without a view getter", () => {
+		const overlay = new Container();
+		debug_pixi({ overlay, dev: true });
+		const hud = overlay.children.find(c => c instanceof Text) as Text;
+		expect(hud.position.x).toBe(8);
+		expect(hud.position.y).toBe(8);
+		expect(hud.anchor.y).toBe(0);
 	});
 
 	test("renders pinned per-entity labels", () => {

@@ -30,7 +30,16 @@ export type DebugPixiOpts = {
 	overlay: Container;
 	dev?: boolean;
 	hud?: boolean;
+	/**
+	 * Live view-size getter in canvas pixel space. When provided, the stats HUD
+	 * anchors bottom-left (8px margins, grows upward) and re-anchors when the
+	 * canvas height changes; without it the HUD falls back to top-left.
+	 * `boot()` wires this from the renderer automatically.
+	 */
+	view?: () => { width: number; height: number };
 };
+
+const HUD_MARGIN = 8;
 
 const HUD_STYLE: TextStyleOptions = {
 	fontFamily: "monospace",
@@ -120,8 +129,21 @@ export const debug_pixi = (opts: DebugPixiOpts): System => {
 	};
 
 	const hud_text = opts.hud === false ? null : new Text({ text: "", style: HUD_STYLE });
+	let hud_placed_h = -1;
+	const place_hud = (): void => {
+		if (!hud_text || !opts.view) return;
+		const { height } = opts.view();
+		if (height === hud_placed_h) return;
+		hud_placed_h = height;
+		hud_text.position.set(HUD_MARGIN, height - HUD_MARGIN);
+	};
 	if (hud_text) {
-		hud_text.position.set(8, 8);
+		if (opts.view) {
+			hud_text.anchor.set(0, 1);
+			place_hud();
+		} else {
+			hud_text.position.set(HUD_MARGIN, HUD_MARGIN);
+		}
 		opts.overlay.addChild(hud_text);
 	}
 
@@ -157,6 +179,7 @@ export const debug_pixi = (opts: DebugPixiOpts): System => {
 		ctx.debug.tick_stats(w, ctx.time);
 		if (hud_text) {
 			hud_text.text = format_hud(ctx.debug.stats());
+			place_hud();
 		}
 	};
 };
