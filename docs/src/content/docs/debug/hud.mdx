@@ -22,3 +22,5 @@ debug.counters();                       // → Record<string, number | string>
 The PIXI render system computes a smoothed real-time fps via `performance.now()` (allowed inside `src/pixi/`) and writes it into `debug.stats().fps` every frame. **`__DEV__`-gated** — production builds skip the calc.
 
 The HUD label is `tscale` (time-scale — writable, slow-mo) to disambiguate from viewport scale (`camera.viewport().scale` — pixel scale).
+
+Since v0.6.0 the stats block anchors **bottom-left** of the canvas (8px margins, grows upward), leaving the top corners free for game HUDs. It re-anchors automatically when the canvas resizes. Consumers wiring `debug_pixi` directly (without `boot()`) get bottom-left anchoring by passing the `view` opt — a live `() => { width, height }` canvas-size getter; without it the block falls back to the pre-0.6 top-left position.

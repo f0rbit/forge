@@ -250,7 +250,11 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 
 	pal.bind_ctx(() => ctx_obj);
 
-	const dbg_sys = debug_pixi({ overlay: render.debug_overlay, dev: dev_flag });
+	const dbg_sys = debug_pixi({
+		overlay: render.debug_overlay,
+		dev: dev_flag,
+		view: () => ({ width: render.app.screen.width, height: render.app.screen.height }),
+	});
 	const pal_ui = palette_pixi({
 		overlay: render.palette_overlay,
 		palette: pal,
