@@ -19,7 +19,7 @@ const app = (await boot({
 })).value!;
 ```
 
-`is_dev()` auto-detects via `__DEV__` or `NODE_ENV !== "production"`. Pass an object to tune individual tiers:
+`is_dev()` resolves dev mode with safe-off defaults — `?debug=1`/`?debug=0` query param, then a `__DEV__` define, then `NODE_ENV === "development"`, then localhost, else `false`. Deployed pages default off; opt in live with `?debug=1`. Debug fixtures hard-code `debug: true`. See [Dev-Mode Gating](/forge/debug/dev-gating/) for the full precedence. Pass an object to tune individual tiers:
 
 ```ts
 boot({

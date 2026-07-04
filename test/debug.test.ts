@@ -3,7 +3,7 @@ import { component, debug, vec2, world, type Id } from "../src/index.ts";
 
 describe("debug — frame buffer", () => {
 	test("line/circle/rect/text push to buffer; frame() drains", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		d.line(vec2(0, 0), vec2(10, 10), "red");
 		d.circle(vec2(5, 5), 3, "blue");
 		d.rect(0, 0, 4, 4, "green");
@@ -18,7 +18,7 @@ describe("debug — frame buffer", () => {
 	});
 
 	test("default colour fills in", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		d.line(vec2(0, 0), vec2(1, 0));
 		const [cmd] = d.frame();
 		expect(cmd?.kind).toBe("line");
@@ -26,7 +26,7 @@ describe("debug — frame buffer", () => {
 	});
 
 	test("disabled debug no-ops every shape call", () => {
-		const d = debug({ enabled: false });
+		const d = debug({ enabled: false, dev: true });
 		d.line(vec2(0, 0), vec2(1, 1));
 		d.circle(vec2(0, 0), 1);
 		d.rect(0, 0, 1, 1);
@@ -41,7 +41,7 @@ describe("debug — frame buffer", () => {
 	});
 
 	test("toggle flips enabled state", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		expect(d.enabled()).toBe(true);
 		d.toggle();
 		expect(d.enabled()).toBe(false);
@@ -52,7 +52,7 @@ describe("debug — frame buffer", () => {
 
 describe("debug — pinned per-entity entries", () => {
 	test("pin records and pinned() returns it", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		const id = 1 as unknown as Id;
 		d.pin(id, { kind: "label", data: { text: "boss" } });
 		const list = d.pinned(id);
@@ -62,7 +62,7 @@ describe("debug — pinned per-entity entries", () => {
 
 	test("pin TTL expires after tick_stats updates", () => {
 		const w = world();
-		const d = debug();
+		const d = debug({ dev: true });
 		const id = 7 as unknown as Id;
 		d.tick_stats(w, { tick: 0 });
 		d.pin(id, { kind: "label", data: "x", ttl: 3 });
@@ -73,7 +73,7 @@ describe("debug — pinned per-entity entries", () => {
 	});
 
 	test("unpin removes a single kind or all", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		const id = 2 as unknown as Id;
 		d.pin(id, { kind: "label", data: "a" });
 		d.pin(id, { kind: "box", data: "b" });
@@ -86,7 +86,7 @@ describe("debug — pinned per-entity entries", () => {
 
 describe("debug — HUD stats and counters", () => {
 	test("counters are read/writeable", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		d.counter("score", 100);
 		d.counter("level", "boss");
 		expect(d.counters().score).toBe(100);
@@ -99,7 +99,7 @@ describe("debug — HUD stats and counters", () => {
 		w.spawn([c, 1]);
 		w.spawn([c, 2]);
 		w.spawn([c, 3]);
-		const d = debug();
+		const d = debug({ dev: true });
 		d.tick_stats(w, { tick: 42 }, 60);
 		expect(d.stats().tick).toBe(42);
 		expect(d.stats().entities).toBe(3);
@@ -107,7 +107,7 @@ describe("debug — HUD stats and counters", () => {
 	});
 
 	test("timing records system micros", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		d.timing("movement", 250);
 		expect(d.stats().system_us.movement).toBe(250);
 	});
@@ -119,7 +119,7 @@ describe("debug — inspector", () => {
 		const pos = component<{ x: number; y: number }>("pos");
 		const vel = component<{ dx: number; dy: number }>("vel");
 		const id = w.spawn([pos, { x: 1, y: 2 }], [vel, { dx: 3, dy: 4 }]);
-		const d = debug();
+		const d = debug({ dev: true });
 		const inspection = d.inspect(w, id);
 		expect(inspection.entity).toBe(id);
 		expect(inspection.components.length).toBe(2);
@@ -128,7 +128,7 @@ describe("debug — inspector", () => {
 	});
 
 	test("select / selected round-trip", () => {
-		const d = debug();
+		const d = debug({ dev: true });
 		expect(d.selected()).toBeNull();
 		d.select(99 as unknown as Id);
 		expect(d.selected()).toBe(99 as unknown as Id);

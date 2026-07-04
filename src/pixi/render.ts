@@ -25,6 +25,7 @@ export type RenderOpts = {
 	camera: Camera;
 	mount?: HTMLElement | null;
 	now?: () => number;
+	dev?: boolean;
 };
 
 const make_now = (opts?: { now?: () => number }): (() => number) => {
@@ -110,7 +111,7 @@ export const make_render = async (opts: RenderOpts): Promise<Result<RenderState,
 
 	const now = make_now(opts);
 	const stats = { last_render_us: 0, fps: 0 };
-	const dev = is_dev();
+	const dev = opts.dev ?? is_dev();
 
 	let last_t = 0;
 	let last_t_set = false;

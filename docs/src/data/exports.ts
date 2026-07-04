@@ -192,7 +192,7 @@ export const sections: SubpathSection[] = [
 				exports: [
 					{ name: "debug", kind: "factory", signature: "(opts?: DebugOpts) => Debug", description: "Create a debug subsystem. Use __dev__ to toggle production no-op." },
 					{ name: "debug_noop", kind: "factory", signature: "() => Debug", description: "No-op debug — drops every command. Used in production builds." },
-					{ name: "is_dev", kind: "function", signature: "() => boolean", description: "Read the __DEV__ gate from the global." },
+					{ name: "is_dev", kind: "function", signature: "() => boolean", description: "Resolve dev mode from browser signals — ?debug= param, __DEV__ define, NODE_ENV, localhost; default off." },
 					{ name: "Debug", kind: "type", description: "{ line, rect, text, pin, unpin, frame, stats, ... }." },
 					{ name: "DebugOpts", kind: "type", description: "Options for debug()." },
 					{ name: "DebugCmd", kind: "type", description: "Frame-buffered draw command union." },
@@ -368,7 +368,8 @@ export const sections: SubpathSection[] = [
 				exports: [
 					{ name: "debug", kind: "factory", signature: "(opts?: DebugOpts) => Debug", description: "Create a debug subsystem." },
 					{ name: "debug_noop", kind: "factory", signature: "() => Debug", description: "No-op debug for production." },
-					{ name: "is_dev", kind: "function", signature: "() => boolean", description: "Read the __DEV__ global." },
+					{ name: "is_dev", kind: "function", signature: "() => boolean", description: "Resolve dev mode from browser signals — ?debug= param, __DEV__ define, NODE_ENV, localhost; default off." },
+					{ name: "resolve_dev_mode", kind: "function", signature: "(s: DevSignals) => boolean", description: "Pure dev-mode policy — ?debug=1/0 > __DEV__ define > NODE_ENV=development > localhost > false." },
 				],
 			},
 			{
@@ -376,6 +377,7 @@ export const sections: SubpathSection[] = [
 				exports: [
 					{ name: "Debug", kind: "type", description: "{ line, rect, text, pin, unpin, frame, stats, ... }." },
 					{ name: "DebugOpts", kind: "type", description: "Options for debug()." },
+					{ name: "DevSignals", kind: "type", description: "Injected signals for resolve_dev_mode — { define, node_env, hostname, search }." },
 					{ name: "Color", kind: "type", description: "Numeric RGB triple or named colour." },
 					{ name: "DebugCmd", kind: "type", description: "Frame-buffered draw command union." },
 					{ name: "DebugStats", kind: "type", description: "{ entities, frame_ms, draw_calls, ... }." },

@@ -57,7 +57,7 @@ const make_rig = (seed: number) => {
 	const res = resources();
 	res.set(score, 42);
 	const i = input();
-	const d = debug();
+	const d = debug({ dev: true });
 	const p = palette();
 	const store = engine_store({ backend: "mem" });
 	const snap = make_snap();

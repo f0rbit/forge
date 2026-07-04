@@ -1,5 +1,21 @@
 # @f0rbit/forge
 
+## 0.6.0 (unreleased)
+
+### Minor Changes
+
+- **BREAKING-BEHAVIOUR** `is_dev()` now defaults to **off** on deployed pages. The old fallback (`NODE_ENV !== "production"`) evaluated `true` in browser bundles where `process` is undefined, so every deployed consumer booted with `debug: is_dev()` shipped the debug HUD, palette commands, and `window.__forge` to production. The new resolution, first match wins:
+
+  1. `?debug=1` in the URL → on; `?debug=0` → off (explicit opt-in/out, beats everything)
+  2. `__DEV__` global defined (bundler define) → its boolean value
+  3. `NODE_ENV === "development"` → on
+  4. hostname `localhost` / `127.0.0.1` / `[::1]` → on
+  5. otherwise → **off**
+
+  Migration: deployed non-localhost pages now default debug-off — append `?debug=1` to opt in live. Debug fixtures that hard-code `boot({ debug: true })` are unaffected (`boot` now threads the resolved debug flag into its default `Debug` instance and the fps meter, so draws and stats follow `BootOpts.debug`, not the environment heuristic). `NODE_ENV === "test"` resolves to off; test code that relied on the old implicit-on default should pass `debug({ dev: true })` explicitly.
+
+  New pure resolver exported from `@f0rbit/forge/debug`: `resolve_dev_mode(signals: DevSignals): boolean` with `DevSignals = { define, node_env, hostname, search }` — the single source of truth for the dev/prod policy; `is_dev()` is a thin browser-signal gatherer over it.
+
 ## 0.5.0
 
 ### Minor Changes
