@@ -110,6 +110,13 @@ export type BootOpts = {
 	 *
 	 * `true` enables every available tier (1 + 2 + 3 + 4 + 5). Pass an object to
 	 * tune individual tiers, e.g. `{ global: false }` to keep `window.__forge` off.
+	 *
+	 * Pair with `is_dev()` for environment detection: `boot({ debug: is_dev() })`.
+	 * Its precedence, first match wins: `?debug=1` → on / `?debug=0` → off, then a
+	 * bundler `__DEV__` define, then `NODE_ENV === "development"`, then a localhost
+	 * hostname, else **off** — deployed pages default debug-off and opt back in
+	 * live via `?debug=1`. Debug fixtures should hard-code `debug: true` rather
+	 * than call `is_dev()`.
 	 */
 	debug?: boolean | DebugSurfaceOpts;
 	app_id?: string;
@@ -180,11 +187,11 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	const r = opts.rng ?? make_rng(1);
 	const res = opts.res ?? make_resources();
 	const inp = opts.input ?? make_input(opts.bindings);
-	const dbg = opts.debug_impl ?? make_debug();
 	const pal = opts.palette ?? make_palette();
 
 	const debug_opts = resolve_debug(opts.debug ?? (opts.__dev__ === true ? true : undefined));
 	const dev_flag = debug_opts.enabled || opts.__dev__ === true;
+	const dbg = opts.debug_impl ?? make_debug({ dev: dev_flag });
 
 	if (opts.bindings) inp.bind(opts.bindings);
 
@@ -194,7 +201,7 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	});
 	cam.resize(window_w, window_h);
 
-	const render_r = await make_render({ mount, camera: cam });
+	const render_r = await make_render({ mount, camera: cam, dev: dev_flag });
 	if (!render_r.ok) return err({ kind: "render_failed", cause: render_r.error });
 	const render = render_r.value;
 

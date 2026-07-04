@@ -1,11 +1,54 @@
 ---
-title: __DEV__ Gating
-description: Three layers of dev code stripping
+title: Dev-Mode Gating
+description: "is_dev() precedence, the ?debug=1 recipe, and dev code stripping"
 ---
 
-Three layers of stripping:
+`is_dev()` (exported from `@f0rbit/forge/debug` and the main entry) decides whether a page is in dev mode. Since v0.6.0 it defaults **off** — deployed pages no longer ship the debug HUD, palette commands, or `window.__forge` unless explicitly opted in.
 
-1. **Runtime** — `is_dev()` reads `globalThis.__DEV__` if set, else falls back to `process.env.NODE_ENV !== "production"`. Set `globalThis.__DEV__ = false` early in your bootstrap to globally disable debug output.
+## Precedence
+
+`is_dev()` gathers browser signals and delegates to the pure resolver `resolve_dev_mode(signals)`. First match wins:
+
+| # | Signal | Result |
+|---|--------|--------|
+| 1 | `?debug=1` in the URL | `true` |
+| 1 | `?debug=0` in the URL | `false` |
+| 2 | `__DEV__` global defined (bundler define) | its boolean value |
+| 3 | `NODE_ENV === "development"` | `true` |
+| 4 | hostname is `localhost`, `127.0.0.1`, or `[::1]` | `true` |
+| 5 | otherwise | **`false`** |
+
+Notes:
+
+- `?debug=0` beats everything — explicit off wins even on localhost.
+- `NODE_ENV === "test"` falls through (rungs 4–5) — bun test runs resolve to `false` unless a lower rung matches.
+- Environments without `location` (SSR, test runners) never throw — missing signals just fall through.
+
+## Recipes
+
+**Live-page debugging** — append `?debug=1` to any deployed page booted with `boot({ debug: is_dev() })`:
+
+```text
+https://example.github.io/my-game/?debug=1
+```
+
+**Debug fixtures** — hard-code the gate instead of calling `is_dev()`:
+
+```ts
+boot({ mount: "#game", debug: true });
+```
+
+**Pure resolver** — test or embed the policy without touching globals:
+
+```ts
+import { resolve_dev_mode, type DevSignals } from "@f0rbit/forge/debug";
+
+resolve_dev_mode({ define: undefined, node_env: undefined, hostname: "example.com", search: "?debug=1" }); // true
+```
+
+## Code stripping layers
+
+1. **Runtime** — `boot({ debug: is_dev() })` gates the debug surface per the precedence above.
 2. **`debug({ dev: false })`** — short-circuit individual debug instances.
 3. **`debug_noop()`** — a zero-overhead stub. Pass into the harness/boot when you want compile-time tree-shaking of debug calls (production builds).
 
@@ -21,4 +64,4 @@ export default {
 };
 ```
 
-When `__DEV__` resolves to a literal `false`, dead-branch elimination drops the debug emit calls entirely.
+When `__DEV__` resolves to a literal `false`, dead-branch elimination drops the debug emit calls entirely. A defined `__DEV__` also feeds precedence rung 2 above — only a `?debug=` query param overrides it at runtime.

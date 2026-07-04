@@ -102,7 +102,7 @@ export default defineConfig({
 						{ label: "Per-Entity Pins",   slug: "debug/pins" },
 						{ label: "Inspector",         slug: "debug/inspector" },
 						{ label: "HUD Stats",         slug: "debug/hud" },
-						{ label: "__DEV__ Gating",    slug: "debug/dev-gating" },
+						{ label: "Dev-Mode Gating",   slug: "debug/dev-gating" },
 					],
 				},
 				{

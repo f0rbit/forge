@@ -1,5 +1,5 @@
-export { debug, debug_noop, is_dev } from "./debug.ts";
-export type { Debug, DebugOpts } from "./debug.ts";
+export { debug, debug_noop, is_dev, resolve_dev_mode } from "./debug.ts";
+export type { Debug, DebugOpts, DevSignals } from "./debug.ts";
 export {
 	debug_pause_r,
 	slowmo_r,
