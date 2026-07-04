@@ -1,7 +1,7 @@
 import { Container, Graphics, Text, type TextStyleOptions } from "pixi.js";
 import type { System } from "../schedule.ts";
 import type { Color, DebugCmd, DebugStats, Pin } from "../debug/types.ts";
-import { is_dev } from "../debug/debug.ts";
+import { is_dev } from "../debug/dev-mode.ts";
 
 const COLOR_HEX: Record<string, number> = {
 	white: 0xffffff,

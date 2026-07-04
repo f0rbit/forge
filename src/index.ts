@@ -3,7 +3,7 @@ export const VERSION = "0.0.1" as const;
 import { component, type Component } from "./world.ts";
 
 export { world, component, internal } from "./world.ts";
-export type { World, Component, Id, Query, QueryOpts, ComponentTuple, WorldInternal, SpawnFactory } from "./world.ts";
+export type { World, WorldOpts, Component, Id, Query, QueryOpts, ComponentTuple, WorldInternal, SpawnFactory } from "./world.ts";
 
 /** Canonical position component used by `@f0rbit/forge/pixi` sprite + anim sync systems. */
 export const pos_c: Component<{ x: number; y: number }> = component<{ x: number; y: number }>("pos");

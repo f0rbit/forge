@@ -2,7 +2,7 @@ import { ok, err, type Result } from "@f0rbit/corpus";
 import { Application, Container, RenderTexture, Sprite, TextureSource } from "pixi.js";
 import type { System } from "../schedule.ts";
 import type { Camera, Viewport } from "./camera.ts";
-import { is_dev } from "../debug/debug.ts";
+import { is_dev } from "../debug/dev-mode.ts";
 
 export type RenderError = { kind: "init_failed"; cause: string } | { kind: "no_canvas" };
 

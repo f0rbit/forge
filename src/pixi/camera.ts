@@ -1,3 +1,5 @@
+import { is_dev } from "../debug/dev-mode.ts";
+
 export type CameraMode = "letterbox" | "extend" | "extend-x" | "extend-y" | "fit";
 
 export type CameraOpts = {
@@ -23,13 +25,6 @@ export type Camera = {
 	screen_to_world: (p: { x: number; y: number }) => { x: number; y: number };
 };
 
-const DEV = (() => {
-	const g = globalThis as { __DEV__?: boolean };
-	if (typeof g.__DEV__ === "boolean") return g.__DEV__;
-	const proc = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process;
-	return proc?.env?.NODE_ENV !== "production";
-})();
-
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 const compute_scale = (design_w: number, design_h: number, ww: number, wh: number, pixel_perfect: boolean): number => {
@@ -38,7 +33,7 @@ const compute_scale = (design_w: number, design_h: number, ww: number, wh: numbe
 	const raw = Math.min(sx, sy);
 	if (!pixel_perfect) return raw;
 	if (raw < 1) {
-		if (DEV) {
+		if (is_dev()) {
 			const console_obj = (globalThis as { console?: { warn: (msg: string) => void } }).console;
 			console_obj?.warn?.(`forge.camera: window ${ww}x${wh} smaller than design ${design_w}x${design_h}; falling back to fractional scale ${raw.toFixed(3)} (pixel_perfect ignored)`);
 		}
