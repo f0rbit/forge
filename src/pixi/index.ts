@@ -181,7 +181,10 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	const window_w = opts.window?.width ?? design_w;
 	const window_h = opts.window?.height ?? design_h;
 
-	const w = opts.world ?? make_world();
+	const debug_opts = resolve_debug(opts.debug ?? (opts.__dev__ === true ? true : undefined));
+	const dev_flag = debug_opts.enabled || opts.__dev__ === true;
+
+	const w = opts.world ?? make_world({ dev: dev_flag });
 	const sch = opts.schedule ?? make_schedule();
 	const t = opts.time ?? make_time();
 	const r = opts.rng ?? make_rng(1);
@@ -189,8 +192,6 @@ export const boot = async (opts: BootOpts): Promise<Result<App, BootError>> => {
 	const inp = opts.input ?? make_input(opts.bindings);
 	const pal = opts.palette ?? make_palette();
 
-	const debug_opts = resolve_debug(opts.debug ?? (opts.__dev__ === true ? true : undefined));
-	const dev_flag = debug_opts.enabled || opts.__dev__ === true;
 	const dbg = opts.debug_impl ?? make_debug({ dev: dev_flag });
 
 	if (opts.bindings) inp.bind(opts.bindings);

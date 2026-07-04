@@ -82,8 +82,8 @@ describe("query", () => {
 		expect(snap).toHaveLength(5);
 	});
 
-	test("__DEV__ warns when world is mutated mid-iteration", () => {
-		const w = world();
+	test("dev mode warns when world is mutated mid-iteration", () => {
+		const w = world({ dev: true });
 		for (let i = 0; i < 3; i++) w.spawn([pos, { x: i, y: 0 }]);
 		const original = console.warn;
 		const calls: string[] = [];
@@ -104,7 +104,7 @@ describe("query", () => {
 	});
 
 	test("collect() does not trigger the mutation warning even when followed by mutation", () => {
-		const w = world();
+		const w = world({ dev: true });
 		for (let i = 0; i < 3; i++) w.spawn([pos, { x: i, y: 0 }]);
 		const original = console.warn;
 		const calls: string[] = [];

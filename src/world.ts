@@ -1,5 +1,6 @@
 import { ok, err, type Result } from "@f0rbit/corpus";
 import type { EngineError } from "./errors.ts";
+import { is_dev } from "./debug/dev-mode.ts";
 
 export type Id = number & { readonly __id: unique symbol };
 
@@ -54,9 +55,10 @@ export type QueryOpts = {
  *     world.despawn(e);  // safe: collect() captured the snapshot
  *   }
  *
- * In `__DEV__` builds, mid-iteration keyset mutation triggers a
- * `console.warn` pointing back to `.collect()`. Production builds
- * (NODE_ENV=production or globalThis.__DEV__ = false) skip the check.
+ * In dev mode (`world({ dev: true })`, or `is_dev()` resolving true — see
+ * `resolve_dev_mode` in `@f0rbit/forge/debug`), mid-iteration keyset mutation
+ * triggers a `console.warn` pointing back to `.collect()`. Production builds
+ * skip the check.
  */
 export type Query<C extends readonly Component<any>[]> = {
 	each: (fn: (id: Id, ...data: ComponentTuple<DataComponents<C>>) => void) => void;
@@ -119,14 +121,18 @@ export type World = {
 	[internal]: WorldInternal;
 };
 
-const DEV = (() => {
-	const g = globalThis as { __DEV__?: boolean };
-	if (typeof g.__DEV__ === "boolean") return g.__DEV__;
-	const proc = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process;
-	return proc?.env?.NODE_ENV !== "production";
-})();
+export type WorldOpts = {
+	dev?: boolean;
+};
 
-export const world = (): World => {
+/**
+ * Creates an empty ECS world — the entity/component store every system runs against.
+ * Spawn is variadic over `[Component, value]` pairs: `w.spawn([pos_c, p], [vel_c, v])`
+ * — do NOT wrap the pairs in an outer array (that silently spawns an empty entity).
+ * `opts.dev` gates the mid-iteration mutation warning; defaults to `is_dev()`.
+ */
+export const world = (opts?: WorldOpts): World => {
+	const DEV = opts?.dev ?? is_dev();
 	const stores = new Map<symbol, Map<Id, unknown>>();
 	const components_by_key = new Map<symbol, Component<any>>();
 	const versions = new Map<symbol, number>();
