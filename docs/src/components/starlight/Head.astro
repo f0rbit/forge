@@ -1,0 +1,12 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const props = Astro.props;
+---
+
+<Default {...props} />
+
+<script>
+	// side-effect import: inits pulse + installs window error handlers.
+	import "../../lib/pulse";
+</script>
