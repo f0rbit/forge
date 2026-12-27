@@ -47,7 +47,7 @@ This repo IS the npm package `@f0rbit/forge`. The `dist/` output is what ships. 
 ## Release
 
 - `.github/workflows/publish.yml` runs on every push to `main` (and `workflow_dispatch`). It publishes to npm (OIDC, no token) only when `package.json`'s `version` differs from npm's latest, so merging a version bump IS the release.
-- `bun run gate` = frozen install → `check:determinism` → typecheck → tests (`CI=true`) → build.
+- `bun run gate` = frozen install → `check:determinism` → typecheck → tests (`CI=true`) → build → frozen install and build of `docs/`.
 - Shipping: no GitHub job runs on PRs. `main` requires a PR and the `signoff` check. Flow: push → `ci signoff` (runs the gate on the Mac and posts the status; sign off again after every push) → `ship <pr#>`. Policy is `.github/ci.json`.
 - Changesets in single-package mode (added in Phase 5).
 

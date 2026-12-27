@@ -29,7 +29,7 @@ const make_wall_autotile_system: (opts: AutotileOpts) => System;
 const apply_wall_autotile:       (w: World, opts: AutotileOpts) => void;
 ```
 
-The system iterates entities matching `[pos_c, wall_c]`, computes the corner-state key, looks up the tile coordinates in `LOOKUP`, and writes `sprite_c` with `frame = `wat_${col}_${row}``. Entities that already carry `sprite_c` are skipped — the pass is conceptually one-shot.
+The system iterates entities matching `[pos_c, wall_c]`, computes the corner-state key, looks up the tile coordinates in `LOOKUP`, and writes `sprite_c` with ``frame = `wat_${col}_${row}` ``. Entities that already carry `sprite_c` are skipped — the pass is conceptually one-shot.
 
 ## Corner-state model
 
