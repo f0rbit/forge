@@ -12,6 +12,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,7 +20,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -30,13 +31,14 @@ jobs:
       - name: Install npm ≥ 11.5.1 to a clean prefix
         run: |
           npm install -g npm@latest --prefix /tmp/npm-prefix
-          echo "/tmp/npm-prefix/bin" >> $GITHUB_PATH
+          echo "/tmp/npm-prefix/bin" >> "$GITHUB_PATH"
 
       - name: Verify npm version
         run: |
           which npm
           npm --version
 
+      # No dependency cache here: a cache written elsewhere must not feed a published package.
       - name: Install dependencies
         run: bun install --frozen-lockfile
 

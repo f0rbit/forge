@@ -70,7 +70,10 @@ bun install
 bun run build
 bun test
 bun run check:determinism
+bun run gate   # all of the above plus a frozen install and typecheck
 ```
+
+To ship a change: push the branch, run `ci signoff` (runs the gate locally and posts the required status), then `ship <pr#>`. A merged version bump publishes to npm.
 
 ## Design philosophy
 
