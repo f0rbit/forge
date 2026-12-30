@@ -5,7 +5,7 @@ description: Get @f0rbit/forge installed and running with a minimal example in u
 
 ```sh
 bun add @f0rbit/forge
-bun add pixi.js   # only needed for @f0rbit/forge/pixi
+bun add pixi.js   # only needed for /pixi, /light and /autotile
 ```
 
 Subpath exports:
@@ -16,6 +16,9 @@ import { presets }            from "@f0rbit/forge/presets";
 import { /* debug types */ }  from "@f0rbit/forge/debug";
 import { engine_store }       from "@f0rbit/forge/storage";
 import { boot, sprite_c }     from "@f0rbit/forge/pixi";
+import { grid }               from "@f0rbit/forge/grid";
+import { make_light_system }  from "@f0rbit/forge/light";   // needs pixi.js
+import { make_wall_autotile_system } from "@f0rbit/forge/autotile"; // needs pixi.js
 ```
 
 Minimal "hello sprite" — under 30 lines:

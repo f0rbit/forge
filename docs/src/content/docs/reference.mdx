@@ -3,9 +3,9 @@ title: Reference
 description: Complete exports table for every @f0rbit/forge subpath, generated from a typed data module.
 ---
 
-import { sections, totalExportCount } from "../../data/exports.ts";
+import { anchor, sections, totalExportCount } from "../../data/exports.ts";
 
-The full public surface of `@f0rbit/forge` — every export across the five subpaths, with kind, signature, and a one-line description. Sourced from a typed `data/exports.ts` module that doubles as the data behind [`/llms.txt`](/forge/llms.txt).
+The full public surface of `@f0rbit/forge` — every export across all {sections.length} subpaths, with kind, signature, and a one-line description. Sourced from a typed `data/exports.ts` module that doubles as the data behind [`/llms.txt`](/forge/llms.txt).
 
 For LLM consumption, fetch the plain-text version at `/forge/llms.txt`. For deep-dive prose, follow the per-topic pages in the sidebar.
 
@@ -13,7 +13,7 @@ For LLM consumption, fetch the plain-text version at `/forge/llms.txt`. For deep
 
 {sections.map((section) => (
   <section>
-    <h2 id={section.subpath.replace(/[^a-z0-9]/gi, "-").toLowerCase()}>
+    <h2 id={anchor(section.subpath)}>
       <code>{section.subpath}</code>
     </h2>
     <p>{section.description}</p>

@@ -1,6 +1,9 @@
 ---
 import Section from "./Section.astro";
 import { Workflow, Package2, Terminal, GitBranch } from "lucide-astro";
+import { sections } from "../../data/exports";
+
+const subpaths = sections.map((s) => s.subpath.split("/")[2] ?? "core").join(", ");
 
 const reasons = [
 	{
@@ -13,7 +16,7 @@ const reasons = [
 		Icon: Package2,
 		title: "Single shipped package",
 		description:
-			"One npm install gets the whole engine. Five subpath exports keep the surface curated: core, pixi, debug, storage, presets. Nothing leaks accidentally.",
+			`One npm install gets the whole engine. ${sections.length} subpath exports keep the surface curated: ${subpaths}. Nothing leaks accidentally.`,
 	},
 	{
 		Icon: Terminal,

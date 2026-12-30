@@ -1,5 +1,6 @@
 ---
 import { Anvil } from "lucide-astro";
+import { sections } from "../../data/exports";
 
 const base = import.meta.env.BASE_URL.endsWith("/")
 	? import.meta.env.BASE_URL
@@ -8,7 +9,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 const badges = ["TypeScript", "Deterministic", "PIXI v8", "MIT"];
 
 const stats = [
-	{ value: "5", label: "Subpath exports" },
+	{ value: String(sections.length), label: "Subpath exports" },
 	{ value: "Zero", label: "Throws" },
 	{ value: "60Hz", label: "Fixed-tick" },
 ];
@@ -184,6 +185,17 @@ const stats = [
 		gap: var(--space-sm);
 		justify-content: center;
 		margin-bottom: var(--space-xl);
+	}
+
+	.hero-buttons .btn {
+		border-color: var(--accent);
+		color: var(--fg);
+	}
+
+	.hero-buttons .btn-secondary {
+		background: transparent;
+		border-color: var(--border);
+		color: var(--fg-muted);
 	}
 
 	.hero-stats {

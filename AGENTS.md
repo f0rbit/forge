@@ -6,10 +6,12 @@ This repo IS the npm package `@f0rbit/forge`. The `dist/` output is what ships. 
 
 ## Package shape
 
-- Single published package, ESM-only, five subpath exports: `.`, `./pixi`, `./debug`, `./storage`, `./presets`.
-- Every public entry point is one of those five subpaths. New surface = a deliberate edit to the `exports` map in `package.json` and a new `src/<sub>/index.ts` barrel. Nothing is exported by accident.
+- Single published package, ESM-only, eight subpath exports: `.`, `./pixi`, `./debug`, `./storage`, `./presets`, `./grid`, `./light`, `./autotile`.
+- Every public entry point is one of those subpaths. New surface = a deliberate edit to the `exports` map in `package.json`, a new `src/<sub>/index.ts` barrel, a `rolldown.config.ts` entry and a section in `docs/src/data/exports.ts`. Nothing is exported by accident.
+- `./light` is implemented under `src/pixi/light/` (it needs pixi), not `src/light/`. `./autotile` also needs pixi: it imports `sprite_c` from the pixi entry.
 - `src/index.ts` is the main entry (ECS / schedule / time / rng / resources / input / replay / anim / snapshot / palette).
 - `src/pixi/` is the **only** directory allowed to import `pixi.js` or `@pixi/*`. All renderer-coupled code lives here.
+- Starlight's "On this page" only sees markdown headings. `reference.mdx` renders headings from data, so `docs/src/route-data.ts` adds its TOC entries.
 
 ## Build chain
 
