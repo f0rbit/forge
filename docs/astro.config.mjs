@@ -11,6 +11,7 @@ export default defineConfig({
 		starlight({
 			title: "forge",
 			description: "TypeScript game engine on PIXI",
+			routeMiddleware: "./src/route-data.ts",
 			customCss: ["./src/styles/custom.css", "./src/styles/landing.css"],
 			components: {
 				ThemeSelect: "./src/components/starlight/ThemeSelect.astro",

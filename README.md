@@ -11,7 +11,7 @@ For the design doc see [`PLAN.md`](./PLAN.md); for release notes see [`CHANGELOG
 
 ```sh
 bun add @f0rbit/forge
-bun add pixi.js   # only if you use the @f0rbit/forge/pixi subpath
+bun add pixi.js   # only for the /pixi, /light and /autotile subpaths
 ```
 
 ## Subpaths
@@ -22,6 +22,9 @@ import { presets }          from "@f0rbit/forge/presets";
 import { /* debug types */ } from "@f0rbit/forge/debug";
 import { engine_store }     from "@f0rbit/forge/storage";
 import { boot, sprite_c }   from "@f0rbit/forge/pixi";
+import { grid }             from "@f0rbit/forge/grid";
+import { make_light_system } from "@f0rbit/forge/light";   // needs pixi.js
+import { make_wall_autotile_system } from "@f0rbit/forge/autotile"; // needs pixi.js
 ```
 
 ## Quick start
@@ -37,7 +40,7 @@ const r = await boot({
   mount: "#root",
   window: { width: globalThis.innerWidth, height: globalThis.innerHeight },
   camera: { design: { width: 320, height: 180 }, mode: "letterbox" },
-  bindings: presets.movement2d,
+  bindings: presets.movement_2d,
 });
 if (!r.ok) throw new Error(`boot failed: ${r.error.kind}`);
 const app = r.value;

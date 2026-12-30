@@ -504,12 +504,86 @@ export const sections: SubpathSection[] = [
 			},
 		],
 	},
+	{
+		subpath: "@f0rbit/forge/light",
+		description: "Grid illumination — an eye light plus added lights with line-of-sight and flicker, rendered through a PIXI filter. Requires pixi.js.",
+		categories: [
+			{
+				name: "Light system",
+				exports: [
+					{ name: "make_light_system", kind: "factory", signature: "(config: LightSystemConfig) => LightSystem", description: "Create the light system for a grid: a PIXI filter plus an eye light at `eye_handle`." },
+					{ name: "LightSystem", kind: "type", signature: "{ filter, eye_handle, add, remove, set_pos, set_intensity, set_color, set_ambient, update }", description: "Handle returned by make_light_system()." },
+					{ name: "LightSystemConfig", kind: "type", signature: "{ grid: Grid; ambient?; eye?: EyeLightConfig }", description: "Options for make_light_system(). `ambient` is an RGB triple." },
+					{ name: "LightSpec", kind: "type", signature: "{ pos_cell, color, radius_cells, intensity, falloff?, flicker? }", description: "A light passed to `LightSystem.add`." },
+					{ name: "EyeLightConfig", kind: "type", signature: "{ color?, radius_cells?, intensity?, falloff?, flicker? }", description: "Overrides for the eye light." },
+					{ name: "LightHandle", kind: "type", signature: "{ readonly id: number }", description: "Identifies a light for set_pos / set_intensity / set_color / remove." },
+				],
+			},
+			{
+				name: "Systems",
+				description: "Schedule systems that drive a LightSystem.",
+				exports: [
+					{ name: "make_light_update_system", kind: "factory", signature: "(ls, resolve_is_blocking: (w, ctx) => ((cell: Cell) => boolean) | null) => System", description: "Calls `ls.update` each run; skips when the resolver returns null." },
+					{ name: "make_eye_follow_system", kind: "factory", signature: "(ls, grid, pos_component, player_marker) => System", description: "Moves the eye light to the cell of the first entity with `player_marker`." },
+					{ name: "make_light_follow_system", kind: "factory", signature: "(ls, grid, handle, entity_id, pos_component) => System", description: "Moves a light to follow one entity." },
+					{ name: "make_marker_light_follow_system", kind: "factory", signature: "(ls, grid, handle, marker, pos_component) => System", description: "Moves a light to follow the first entity with `marker`." },
+				],
+			},
+			{
+				name: "Presets and flicker",
+				exports: [
+					{ name: "presets", kind: "constant", signature: "{ moon_cavern, warm_torch, frostbite, lab, sunset, hellscape }", description: "Named ScenePreset values for ambient and torch settings." },
+					{ name: "ScenePreset", kind: "type", signature: "{ ambient, default_torch_color, default_torch_radius }", description: "Scene lighting preset. Radius is in grid cells." },
+					{ name: "torch_flicker", kind: "function", signature: "(seed: number, t: number, amount: number) => { intensity, radius }", description: "Deterministic torch flicker multipliers." },
+					{ name: "candle_flicker", kind: "function", signature: "(seed: number, t: number, amount: number) => { intensity, radius }", description: "Slower flicker with occasional dips." },
+					{ name: "fluorescent_flicker", kind: "function", signature: "(seed: number, t: number) => number", description: "Stepped fluorescent-tube intensity pattern." },
+					{ name: "sine_flicker", kind: "function", signature: "(hz: number, amount: number, t: number) => number", description: "Sinusoidal intensity pulse around 1." },
+					{ name: "FlickerProfile", kind: "type", signature: '{ kind: "torch" | "candle" | "fluorescent" | "sine", ... }', description: "Flicker selection for a light." },
+				],
+			},
+		],
+	},
+	{
+		subpath: "@f0rbit/forge/autotile",
+		description: "Wall autotiling — Godot 3x3 minimal (47-tile, corner-based) applied to wall entities. Requires pixi.js.",
+		categories: [
+			{
+				name: "Autotile",
+				exports: [
+					{ name: "apply_wall_autotile", kind: "function", signature: "(w: World, opts: AutotileOpts) => void", description: "Set `sprite_c` with the matching frame on every wall entity that has none yet." },
+					{ name: "make_wall_autotile_system", kind: "factory", signature: "(opts: AutotileOpts) => System", description: "System wrapper around apply_wall_autotile, typically added to `startup`." },
+					{ name: "AutotileOpts", kind: "type", signature: "{ wall_c: Component<true>; grid: Grid; texture: string; z?: number }", description: "`texture` is the atlas alias; `z` defaults to 2." },
+				],
+			},
+			{
+				name: "Lookup",
+				description: "Corner-state classification and tile lookup, useful for debug overlays.",
+				exports: [
+					{ name: "LOOKUP", kind: "constant", signature: "Readonly<Record<CornerKey, TilePos>>", description: "47-entry map from corner-state key to sheet position." },
+					{ name: "compute_corner_states", kind: "function", signature: "(cx, cy, is_wall: (x, y) => boolean) => CornerStates", description: "Classify the four corners of a cell from its 8 neighbours." },
+					{ name: "corner_state", kind: "function", signature: "(a: number, b: number, c: number) => CornerState", description: "Classify one corner from two adjacent cardinals and the diagonal." },
+					{ name: "key", kind: "function", signature: "(tl, tr, bl, br) => CornerKey", description: "Build a LOOKUP key from four corner states." },
+					{ name: "OUTER", kind: "constant", signature: "0", description: "Exposed corner." },
+					{ name: "SIDE_A", kind: "constant", signature: "1", description: "Wall on the vertical neighbour only." },
+					{ name: "SIDE_B", kind: "constant", signature: "2", description: "Wall on the horizontal neighbour only." },
+					{ name: "CONCAVE", kind: "constant", signature: "3", description: "Inner corner gap." },
+					{ name: "FILLED", kind: "constant", signature: "4", description: "Fully interior corner." },
+					{ name: "CornerKey", kind: "type", signature: "`${number},${number},${number},${number}`", description: "LOOKUP key." },
+					{ name: "CornerState", kind: "type", signature: "0 | 1 | 2 | 3 | 4", description: "State of one corner." },
+					{ name: "CornerStates", kind: "type", signature: "{ tl, tr, bl, br }", description: "Corner states for one cell." },
+					{ name: "TilePos", kind: "type", signature: "{ col: number; row: number }", description: "Position in the 12x4 tile sheet." },
+				],
+			},
+		],
+	},
 ];
 
 const total_exports = sections.reduce(
 	(acc, s) => acc + s.categories.reduce((c, cat) => c + cat.exports.length, 0),
 	0,
 );
+
+export const anchor = (subpath: string): string => subpath.replace(/[^a-z0-9]/gi, "-").toLowerCase();
 
 export const sectionsBySubpath = new Map(sections.map(s => [s.subpath, s]));
 
