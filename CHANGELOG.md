@@ -1,6 +1,6 @@
 # @f0rbit/forge
 
-## 0.6.0 (unreleased)
+## 0.6.0 (2026-12-30)
 
 ### Minor Changes
 
@@ -15,6 +15,10 @@
   Migration: deployed non-localhost pages now default debug-off — append `?debug=1` to opt in live. Debug fixtures that hard-code `boot({ debug: true })` are unaffected (`boot` now threads the resolved debug flag into its default `Debug` instance and the fps meter, so draws and stats follow `BootOpts.debug`, not the environment heuristic). `NODE_ENV === "test"` resolves to off; test code that relied on the old implicit-on default should pass `debug({ dev: true })` explicitly.
 
   New pure resolver exported from `@f0rbit/forge/debug`: `resolve_dev_mode(signals: DevSignals): boolean` with `DevSignals = { define, node_env, hostname, search }` — the single source of truth for the dev/prod policy; `is_dev()` is a thin browser-signal gatherer over it.
+
+- The `world()` mutation-during-iteration warning and the camera's fractional-scale warning follow the same resolver, so both are off on deployed pages. `world()` takes a new optional `WorldOpts { dev?: boolean }` (exported from the main entry); `boot()` passes its debug flag into the world it creates.
+
+- The debug stats HUD (tick / fps / ents / tscale) now anchors **bottom-left** of the canvas instead of top-left, and re-anchors when the canvas height changes. Direct `debug_pixi` callers get this by passing the new `view` opt; without it the HUD stays top-left.
 
 ## 0.5.0
 
