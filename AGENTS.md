@@ -63,6 +63,7 @@ Docs live in `docs/` as a private Astro Starlight workspace, modelled on `~/dev/
 
 - The docs compile the library from `../src`, never from npm or `dist/`: `docs/forge-source.mjs` derives the Vite aliases from the root `exports` map, and `docs/tsconfig.json` mirrors them in `paths` (add a new subpath there too). Root dependencies must be installed before building the docs.
 - Starlight ships in cascade layers, so the unlayered ui imports in `custom.css` beat it, and ui class names (`.badge`, `.card`, `.group-label`, `.section-header`) match Starlight and landing markup. `astro check` and `astro build` pass with styling broken: after a ui or Starlight bump, compare the built pages.
+- `tools/check-exports.ts` (run by `test/check-exports.test.ts`) fails when `docs/src/data/exports.ts` and the public exports drift.
 
 - Pages: `docs/src/content/docs/**/*.mdx` — MDX is the single source of truth. There is no `USAGE.md` (removed in v0.1.5; the docs site is the canonical reference).
 - Sidebar config: `docs/astro.config.mjs`.
