@@ -179,7 +179,7 @@ const r = a.play(w, player, "walk");
 if (!r.ok) console.warn("anim play failed", r.error);
 ```
 
-## Periodic systems with `schedule.add({ every })`
+## <span id="periodic-systems-with-scheduleadd-every"></span>Periodic systems with `schedule.add({ every })`
 
 For systems that run on a cadence (regen, AI ticks, projectile fire-rate, tile movement), declare the gate at registration instead of opening the body with `if (ctx.time.tick % step !== 0) return;`:
 

@@ -1,2 +1,79 @@
 @import "@f0rbit/ui/styles";
 @import "@f0rbit/ui/styles/starlight";
+
+/* Temporary, until the docs kit replaces this stylesheet. */
+
+/* ui's `.group-label` eyebrow utility also matches Starlight's sidebar group names. */
+.sidebar-content .group-label {
+	font-size: inherit;
+	font-weight: inherit;
+	color: inherit;
+	letter-spacing: normal;
+	line-height: inherit;
+	text-transform: none;
+}
+
+/* The landing markup and header theme menu predate ui 1.4.2's look for these class names. */
+.landing-section .section-header {
+	display: block;
+}
+
+.landing-page .badge {
+	padding: 2px var(--space-sm);
+	line-height: inherit;
+	background: var(--bg-alt);
+	color: var(--fg-muted);
+	border-color: var(--border);
+}
+
+.landing-page .card:not(.link-card) {
+	display: block;
+}
+
+.landing-page .card {
+	background: var(--bg);
+}
+
+.landing-page .card-title {
+	font-weight: 600;
+}
+
+.landing-page .link-card:hover {
+	box-shadow: var(--shadow-lg);
+}
+
+starlight-theme-select .theme-trigger {
+	color: var(--accent);
+}
+
+starlight-theme-select .theme-trigger:hover {
+	border-color: var(--fg-faint);
+}
+
+starlight-theme-select .dropdown-menu {
+	width: auto;
+	min-width: 100%;
+}
+
+/*
+ * The ui rules size the table of contents as wide as its column, without the panel padding, and let flex
+ * shrink the column, so entries run off the window. From 72rem to 100rem, 25rem also squeezes code blocks.
+ */
+@media (min-width: 72rem) {
+	.right-sidebar-container {
+		--toc-column: 14rem;
+		width: var(--toc-column);
+		flex-shrink: 0;
+	}
+
+	.right-sidebar-panel .sl-container {
+		width: calc(var(--toc-column) - 2 * var(--sl-sidebar-pad-x));
+		max-width: none;
+	}
+}
+
+@media (min-width: 100rem) {
+	.right-sidebar-container {
+		--toc-column: 25rem;
+	}
+}

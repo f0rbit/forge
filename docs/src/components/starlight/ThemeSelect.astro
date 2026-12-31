@@ -36,15 +36,7 @@ const iconPaths = {
 	</div>
 </starlight-theme-select>
 
-<script is:inline>
-	StarlightThemeProvider.updatePickers();
-</script>
-
 <script>
-	declare const StarlightThemeProvider: {
-		updatePickers: (theme?: string) => void;
-	};
-
 	type Theme = "auto" | "dark" | "light";
 
 	const storageKey = "starlight-theme";
@@ -71,7 +63,6 @@ const iconPaths = {
 	};
 
 	const onThemeChange = (theme: Theme): void => {
-		StarlightThemeProvider.updatePickers(theme);
 		document.documentElement.dataset.theme = theme === "auto" ? getPreferredColorScheme() : theme;
 		storeTheme(theme);
 	};

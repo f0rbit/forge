@@ -1,11 +1,21 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import solidJs from "@astrojs/solid-js";
+import { forge_source } from "./forge-source.mjs";
 
 export default defineConfig({
 	site: "https://f0rbit.github.io",
 	base: "/forge",
 	output: "static",
+	// Keep the pre-Astro 7 whitespace and scoped-style specificity.
+	compressHTML: true,
+	scopedStyleStrategy: "where",
+	vite: {
+		resolve: {
+			// Exact matches: a plain string alias would also capture every subpath.
+			alias: forge_source.map(({ specifier, path }) => ({ find: new RegExp(`^${specifier}$`), replacement: path })),
+		},
+	},
 	integrations: [
 		solidJs(),
 		starlight({
