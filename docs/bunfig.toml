@@ -1,0 +1,3 @@
+[test]
+# Without this, coin-collector would load its own old npm copy of @f0rbit/forge.
+preload = ["./test/preload.ts"]
