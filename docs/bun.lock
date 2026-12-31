@@ -15,6 +15,7 @@
         "astro-expressive-code": "0.44.4",
         "coin-collector": "github:f0rbit/coin-collector#96ca5f9aaacb1de0c34bbec7decc0fc79ddc5819",
         "lucide-astro": "^0.556.0",
+        "pixi.js": "8.24.0",
         "solid-js": "2.0.5",
       },
       "devDependencies": {

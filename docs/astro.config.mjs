@@ -14,7 +14,11 @@ export default defineConfig({
 		resolve: {
 			// Exact matches: a plain string alias would also capture every subpath.
 			alias: forge_source.map(({ specifier, path }) => ({ find: new RegExp(`^${specifier}$`), replacement: path })),
+			// The root install has its own PIXI, which `../src` would otherwise pull in as a second copy.
+			dedupe: ["pixi.js"],
 		},
+		// coin-collector ships TypeScript source that imports forge through the aliases above.
+		ssr: { noExternal: ["coin-collector"] },
 	},
 	integrations: [
 		solidJs(),
