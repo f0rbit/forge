@@ -217,8 +217,8 @@
 		display: none;
 	}
 
-	.fr-inputs summary {
-		list-style-type: disclosure-open;
+	.fr-inputs summary::before {
+		transform: rotate(90deg);
 	}
 
 	.fr-inputs::details-content {
