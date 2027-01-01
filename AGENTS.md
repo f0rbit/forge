@@ -64,6 +64,7 @@ Docs live in `docs/` as a private Astro Starlight workspace, modelled on `~/dev/
 - The docs compile the library from `../src`, never from npm or `dist/`: `docs/forge-source.mjs` derives the Vite aliases from the root `exports` map, and `docs/tsconfig.json` mirrors them in `paths` (add a new subpath there too). Root dependencies must be installed before building the docs.
 - `cd docs && bun run test` runs `docs/test/` with a preload that resolves `@f0rbit/forge` to `../src` (also for `coin-collector`). The root `bunfig.toml` keeps plain `bun test` inside `test/`.
 - `astro check` and `astro build` pass with styling broken: after a ui or Starlight bump, compare the built pages.
+- No arrow, tick or emoji characters in rendered text outside code: use `Icon` from `@f0rbit/ui/landing/Icon.astro` (Solid: the `Icon*` components), or words in `exports.ts` and frontmatter. `bun run docs:glyphs` checks the built `dist/`. A reworded heading keeps its old id with a `<span id>` above it.
 - `bun run docs:samples` in `docs/` type checks every `ts` fence against `../src`. Each fence is its own module. Main-entry and `/light` exports are imported for you, so a bare `world`, `input`, `time`, `debug` or `palette` means the factory: declare the instance (`declare const input: Input;`) or go through `app.` / `ctx.`.
 - `tools/check-exports.ts` (run by `test/check-exports.test.ts`) fails when `docs/src/data/exports.ts` and the public exports drift.
 

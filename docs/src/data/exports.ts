@@ -129,8 +129,8 @@ export const sections: SubpathSection[] = [
 					{ name: "AnimEvent", kind: "type", description: "Anim event union — frame_changed, finished, looped." },
 					{ name: "AnimEventBuffer", kind: "type", description: "Per-tick buffer of animation events; cleared each schedule.tick." },
 					{ name: "AtlasFrame", kind: "type", description: "Single frame in an atlas — texture alias + duration." },
-					{ name: "AtlasRegistry", kind: "type", description: "Map of alias → AtlasSequences." },
-					{ name: "AtlasSequences", kind: "type", description: "Map of sequence name → AtlasFrame[]." },
+					{ name: "AtlasRegistry", kind: "type", description: "Map from alias to AtlasSequences." },
+					{ name: "AtlasSequences", kind: "type", description: "Map from sequence name to AtlasFrame[]." },
 				],
 			},
 			{
@@ -343,7 +343,7 @@ export const sections: SubpathSection[] = [
 			},
 			{
 				name: "Coordinates",
-				description: "Canvas ↔ world conversion on top of the camera.",
+				description: "Canvas and world coordinate conversion on top of the camera.",
 				exports: [
 					{ name: "coord_transform", kind: "factory", signature: "(cam: Camera) => CoordTransform", description: "Snapshot the camera's current viewport into a transform. Build a new one after a resize." },
 					{ name: "event_to_world", kind: "function", signature: "(e: { clientX, clientY }, canvas: HTMLCanvasElement, cam: Camera) => { x, y }", description: "Convert a pointer or mouse event to world coords, handling the canvas rect and CSS-pixel-to-buffer scaling." },
@@ -362,7 +362,7 @@ export const sections: SubpathSection[] = [
 			},
 			{
 				name: "Sprite",
-				description: "ECS↔PIXI sprite bridge.",
+				description: "Sprite bridge between ECS and PIXI.",
 				exports: [
 					{ name: "sprite_c", kind: "constant", signature: "Component<SpriteData>", description: "Per-entity sprite component (texture, frame, anchor, tint, scale, visibility)." },
 					{ name: "sprite_sync_system", kind: "factory", signature: "(opts: SpriteSystemOpts) => System", description: "System that syncs sprite_c to PIXI display objects each post-tick. Applies texture/frame, anchor, tint, scale, position, zIndex. Owns the `WeakMap<World, Map<Id, Sprite>>` keeping live PIXI nodes." },
@@ -512,7 +512,7 @@ export const sections: SubpathSection[] = [
 				name: "Grid",
 				description: "Cell math factory + spatial methods on the returned `Grid` record.",
 				exports: [
-					{ name: "grid", kind: "factory", signature: "(opts: GridOpts) => Grid", description: "Build a Grid record bundling cell↔world conversion, key/unkey, neighbours, distances, and the spatial methods (line, line_of_sight, move_tile)." },
+					{ name: "grid", kind: "factory", signature: "(opts: GridOpts) => Grid", description: "Build a Grid record bundling conversion between cell and world, key/unkey, neighbours, distances, and the spatial methods (line, line_of_sight, move_tile)." },
 					{ name: "grid.line", kind: "function", signature: "(a: Cell, b: Cell) => Generator<Cell>", description: "Bresenham line generator yielding every cell from `a` to `b` inclusive. Method on `Grid` — call as `g.line(a, b)`." },
 					{ name: "grid.line_of_sight", kind: "function", signature: "(opts: FovOpts) => ReadonlySet<number>", description: "Symmetric Bresenham FOV — returns visible cell-keys from `opts.from` within Chebyshev radius. Method on `Grid` — call as `g.line_of_sight({...})`." },
 					{ name: "grid.lit_area", kind: "function", signature: "(opts: LightOpts) => Map<number, number>", description: "Gradient FOV — same Bresenham LOS test as `line_of_sight`, but returns a `Map<key, intensity>` where intensity is a float in [0, 1]. Default falloff is linear `1 - distance/radius`. Pass a custom `falloff` for quadratic / smoothstep / torch flicker. Origin is always 1.0." },

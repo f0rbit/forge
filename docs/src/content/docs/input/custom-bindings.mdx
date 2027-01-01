@@ -3,6 +3,8 @@ title: Custom Bindings
 description: Define custom key, mouse, and gamepad bindings for your game.
 ---
 
+import Icon from "@f0rbit/ui/landing/Icon.astro";
+
 A `Bindings` value has three keys:
 
 ```ts
@@ -23,7 +25,7 @@ type Trigger =
   | { kind: "pad.axis";   axis: number; pad?: number; threshold?: number; sign?: 1 | -1 };
 ```
 
-`pad.axis` as a digital trigger fires when `value * sign >= threshold` (default 0.5). Useful for mapping stick directions to digital actions (e.g., "tilt left stick right" → `move.right`).
+`pad.axis` as a digital trigger fires when `value * sign >= threshold` (default 0.5). Useful for mapping stick directions to digital actions (e.g., "tilt left stick right"<Icon name="arrow-right" label="maps to" attach /> `move.right`).
 
 ## Axis bindings (continuous values)
 

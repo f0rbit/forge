@@ -25,13 +25,13 @@ const r       = g.move_tile(w, id, { dx, dy }, { blocked_by });
 
 | Symbol | Kind | Page |
 |---|---|---|
-| [`grid`](/forge/grid/grid/) | factory | Build a `Grid` record bundling cell↔world conversion, key/unkey, neighbours, distances, **and** the spatial methods. |
+| [`grid`](/forge/grid/grid/) | factory | Build a `Grid` record bundling conversion between cell and world, key/unkey, neighbours, distances, **and** the spatial methods. |
 | [`grid.line`](/forge/grid/line/) | method | Bresenham generator yielding every cell from `a` to `b` inclusive. |
 | [`grid.line_of_sight`](/forge/grid/line-of-sight/) | method | Symmetric FOV — set of visible cell-keys from `from` within radius. |
 | [`grid_index`](/forge/grid/grid-index/) | factory | Cell-keyed spatial index over entities with `pos_c`. |
 | [`grid_index_sync_system`](/forge/grid/grid-index/) | factory | System that refreshes the index each tick. |
 | [`grid.move_tile`](/forge/grid/move-tile/) | method | Step one cell with axis-sliding collision predicate. |
-| [`ticks_per_step`](/forge/grid/ticks-per-step/) | function | Convert cells/sec → integer tick gate. |
+| [`ticks_per_step`](/forge/grid/ticks-per-step/) | function | Convert cells/sec to an integer tick gate. |
 | `Cell`, `Grid`, `GridOpts` | types | Returned by `grid()`. |
 | `FovOpts` | type | Options for `g.line_of_sight`. (No `grid` field — closed over by the method.) |
 | `GridIndex` | type | Returned by `grid_index`. |

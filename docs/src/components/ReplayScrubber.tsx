@@ -1,6 +1,6 @@
 import type { ReplayDoc } from "@f0rbit/forge";
 import { err, ok } from "@f0rbit/corpus";
-import { Banner, Button, JsonTree, Slider } from "@f0rbit/ui";
+import { Banner, Button, IconArrowRight, JsonTree, Slider } from "@f0rbit/ui";
 import { createMemo, createSignal, flush, For, onSettled, Show } from "solid-js";
 import recording from "coin-collector/replays/win.replay.json";
 import {
@@ -119,7 +119,8 @@ export default function ReplayScrubber(props: ReplayScrubberProps) {
 				<Show when={props.variant === "hero" && props.href}>
 					{(href) => (
 						<a class="fr-link" href={href()}>
-							Replay format →
+							Replay format
+							<IconArrowRight size="1em" />
 						</a>
 					)}
 				</Show>

@@ -15,7 +15,9 @@ forge uses three coordinate spaces. Always be explicit about which you're in.
 
 ## Converting between them
 
-### Cell ↔ World
+<span id="cell--world" />
+
+### Cell and world
 
 ```ts
 import { g } from "./grid.ts";
@@ -25,7 +27,9 @@ const cell = g.world_to_cell(world_x, world_y);  // floor-based, works for any p
 
 `cell_to_world` returns the **center** of the cell, not the top-left. Sprites with `anchor: { x: 0.5, y: 0.5 }` render correctly at this position with no additional offset.
 
-### Canvas ↔ World
+<span id="canvas--world" />
+
+### Canvas and world
 
 ```ts
 import { event_to_world, coord_transform } from "@f0rbit/forge/pixi";

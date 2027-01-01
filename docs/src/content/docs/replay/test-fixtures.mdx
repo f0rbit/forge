@@ -3,6 +3,8 @@ title: Test Fixtures
 description: Use replays as test fixtures to verify deterministic behavior.
 ---
 
+import Icon from "@f0rbit/ui/landing/Icon.astro";
+
 ## The canonical pattern
 
 The canonical pattern from `coin-collector/test/replay.test.ts`:
@@ -71,4 +73,4 @@ describe("replay deliverable", () => {
 
 ## The determinism contract
 
-The **determinism contract** says: same `seed` + same `fixed_dt` + same recorded actions + same code → byte-identical world hash on every run. If you ever see drift, it's a `Date.now`/`Math.random`/async bug somewhere — see the Determinism section.
+The **determinism contract** says: same `seed` + same `fixed_dt` + same recorded actions + same code<Icon name="arrow-right" label="gives" attach /> byte-identical world hash on every run. If you ever see drift, it's a `Date.now`/`Math.random`/async bug somewhere — see the Determinism section.

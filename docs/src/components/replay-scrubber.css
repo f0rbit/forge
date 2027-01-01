@@ -53,6 +53,13 @@
 .fr-link {
 	font-size: var(--text-xs);
 	color: var(--fg-muted);
+	white-space: nowrap;
+}
+
+.fr-link svg {
+	display: inline-block;
+	margin-inline-start: 0.25em;
+	vertical-align: -0.125em;
 }
 
 .fr-pair {

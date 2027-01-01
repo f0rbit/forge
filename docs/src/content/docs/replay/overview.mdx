@@ -3,14 +3,16 @@ title: Overview
 description: Forge replays record action streams for deterministic playback and testing.
 ---
 
+import Icon from "@f0rbit/ui/landing/Icon.astro";
+
 ## What's recorded
 
 Forge replays are **action streams**, not raw event streams. The recorder watches the action state on every `advance()` (after refresh) and writes one event per *transition*:
 
 | Action kind | Event |
 |---|---|
-| Digital false→true | `{ kind: "press", action, tick }` |
-| Digital true→false | `{ kind: "release", action, tick }` |
+| Digital false<Icon name="arrow-right" label="to" attach /> true | `{ kind: "press", action, tick }` |
+| Digital true<Icon name="arrow-right" label="to" attach /> false | `{ kind: "release", action, tick }` |
 | Axis value change | `{ kind: "axis", action, value, tick }` |
 
 Axis changes use a `1e-6` epsilon — minor float jitter doesn't bloat the file.
