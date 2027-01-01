@@ -10,6 +10,12 @@
 	text-align: start;
 }
 
+/* The landing hero draws the frame itself. */
+.hero-demo .fr-tool {
+	padding: 0;
+	border: 0;
+}
+
 .fr-tool * {
 	min-width: 0;
 }

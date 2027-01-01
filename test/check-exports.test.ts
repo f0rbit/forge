@@ -41,6 +41,15 @@ describe("diff_exports", () => {
 	});
 });
 
+// The reference tables key their rows by name.
+test("names are unique within each subpath", () => {
+	const repeated = sections.flatMap(({ subpath, categories }) => {
+		const names = categories.flatMap((category) => category.exports.map((entry) => entry.name));
+		return names.filter((name, index) => names.indexOf(name) !== index).map((name) => `${subpath}: ${name}`);
+	});
+	expect(repeated).toEqual([]);
+});
+
 test("docs/src/data/exports.ts matches the public exports", () => {
 	expect(diff_exports(read_surfaces(), sections)).toEqual([]);
 }, 60_000);

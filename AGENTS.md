@@ -11,7 +11,7 @@ This repo IS the npm package `@f0rbit/forge`. The `dist/` output is what ships. 
 - `./light` is implemented under `src/pixi/light/` (it needs pixi), not `src/light/`. `./autotile` also needs pixi: it imports `sprite_c` from the pixi entry.
 - `src/index.ts` is the main entry (ECS / schedule / time / rng / resources / input / replay / anim / snapshot / palette).
 - `src/pixi/` is the **only** directory allowed to import `pixi.js` or `@pixi/*`. All renderer-coupled code lives here.
-- Starlight's "On this page" only sees markdown headings. `reference.mdx` renders headings from data, so `docs/src/route-data.ts` adds its TOC entries.
+- Starlight's "On this page" only sees markdown headings, so `reference.mdx` writes one heading per subpath by hand: a new section in `exports.ts` needs its heading, `<span id>`, `CategoryList` and `ApiTable` there too. Each subpath has one table, so categories are listed above it and named in each row's description (`data/api-rows.ts`).
 
 ## Build chain
 
@@ -49,7 +49,7 @@ This repo IS the npm package `@f0rbit/forge`. The `dist/` output is what ships. 
 ## Release
 
 - `.github/workflows/publish.yml` runs on every push to `main` (and `workflow_dispatch`). It publishes to npm (OIDC, no token) only when `package.json`'s `version` differs from npm's latest, so merging a version bump IS the release.
-- `bun run gate` = frozen install → `check:determinism` → typecheck → tests (`CI=true`) → build → frozen install and build of `docs/`.
+- `bun run gate` = frozen install → `check:determinism` → typecheck → tests (`CI=true`) → build → in `docs/`: frozen install, tests, `docs:samples`, `astro check`, build.
 - Shipping: no GitHub job runs on PRs. `main` requires a PR and the `signoff` check. Flow: push → `ci signoff` (runs the gate on the Mac and posts the status; sign off again after every push) → `ship <pr#>`. Policy is `.github/ci.json`.
 - Changesets in single-package mode (added in Phase 5).
 
@@ -59,11 +59,12 @@ This repo IS the npm package `@f0rbit/forge`. The `dist/` output is what ships. 
 
 ## Documentation
 
-Docs live in `docs/` as a private Astro Starlight workspace, modelled on `~/dev/corpus/docs` and `~/dev/ui/docs`. Theming uses `@f0rbit/ui` (pinned in `docs/package.json`) via `@f0rbit/ui/styles` + `@f0rbit/ui/styles/starlight`.
+Docs live in `docs/` as a private Astro Starlight workspace, modelled on `~/dev/corpus/docs` and `~/dev/ui/docs`. Theme, header, footer and the landing and reference components come from the shared docs kit: `docsKit` from `@f0rbit/ui/starlight` (version in `docs/package.json`) in `docs/astro.config.mjs`. Don't add ui style imports or `components/starlight/` overrides here; fix the kit instead. `custom.css` is for site-specific rules only.
 
 - The docs compile the library from `../src`, never from npm or `dist/`: `docs/forge-source.mjs` derives the Vite aliases from the root `exports` map, and `docs/tsconfig.json` mirrors them in `paths` (add a new subpath there too). Root dependencies must be installed before building the docs.
 - `cd docs && bun run test` runs `docs/test/` with a preload that resolves `@f0rbit/forge` to `../src` (also for `coin-collector`). The root `bunfig.toml` keeps plain `bun test` inside `test/`.
-- Starlight ships in cascade layers, so the unlayered ui imports in `custom.css` beat it, and ui class names (`.badge`, `.card`, `.group-label`, `.section-header`) match Starlight and landing markup. `astro check` and `astro build` pass with styling broken: after a ui or Starlight bump, compare the built pages.
+- `astro check` and `astro build` pass with styling broken: after a ui or Starlight bump, compare the built pages.
+- `bun run docs:samples` in `docs/` type checks every `ts` fence against `../src`. Each fence is its own module. Main-entry and `/light` exports are imported for you, so a bare `world`, `input`, `time`, `debug` or `palette` means the factory: declare the instance (`declare const input: Input;`) or go through `app.` / `ctx.`.
 - `tools/check-exports.ts` (run by `test/check-exports.test.ts`) fails when `docs/src/data/exports.ts` and the public exports drift.
 
 - Pages: `docs/src/content/docs/**/*.mdx` — MDX is the single source of truth. There is no `USAGE.md` (removed in v0.1.5; the docs site is the canonical reference).

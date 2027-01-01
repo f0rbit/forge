@@ -642,8 +642,6 @@ const total_exports = sections.reduce(
 	0,
 );
 
-export const anchor = (subpath: string): string => subpath.replace(/[^a-z0-9]/gi, "-").toLowerCase();
-
 export const sectionsBySubpath = new Map(sections.map(s => [s.subpath, s]));
 
 export const totalExportCount = total_exports;
