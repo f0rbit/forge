@@ -7,6 +7,7 @@ description: "Initialize the PIXI renderer and connect it to the forge engine"
 
 ```ts
 import { boot, type BootOpts, type App } from "@f0rbit/forge/pixi";
+import { presets } from "@f0rbit/forge/presets";
 
 const r = await boot({
   mount: "#root",
@@ -33,7 +34,8 @@ type BootOpts = {
   rng?:      Rng;
   res?:      Resources;
   input?:    Input;
-  debug?:    Debug;
+  debug_impl?: Debug;                 // inject your own Debug
+  debug?:    boolean | DebugSurfaceOpts; // debug surface gate, see Debug Surface
   palette?:  Palette;
   bindings?: Bindings;
   engine_store?: EngineStore;
@@ -41,7 +43,9 @@ type BootOpts = {
   window?:   { width: number; height: number };  // host window — required for non-trivial cases
   assets?:   readonly AssetSpec[];    // [{ kind: "image", alias, url } | { kind: "atlas", alias, url }]
   pos?:      Component<{ x: number; y: number }>; // override pos_c
-  __dev__?:  boolean;
+  app_id?:   string;                  // namespaces saved replays
+  replay?:   { snapshotter: Snapshotter };
+  __dev__?:  boolean;                 // deprecated alias for debug: true
 };
 ```
 
@@ -70,6 +74,8 @@ type App = {
   dispose:  () => void;        // stop + dispose source/render/palette
   canvas:   () => HTMLCanvasElement | null;
   ctx:      () => Ctx;
+  screenshot: () => Promise<Blob>;
+  time_controls?: TimeControls;
 };
 ```
 

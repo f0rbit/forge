@@ -18,7 +18,7 @@ const g = grid({ cols: 20, rows: 11, tile: 16 });
 // `line`, `line_of_sight`, and `move_tile` are methods on the Grid record:
 for (const c of g.line({ x: 0, y: 0 }, { x: 4, y: 2 })) { /* … */ }
 const visible = g.line_of_sight({ from, radius: 6, is_blocking });
-const r       = g.move_tile(world, id, { dx, dy }, { blocked_by });
+const r       = g.move_tile(w, id, { dx, dy }, { blocked_by });
 ```
 
 ## Exports

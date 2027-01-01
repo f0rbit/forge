@@ -31,13 +31,13 @@ const cell = g.world_to_cell(world_x, world_y);  // floor-based, works for any p
 import { event_to_world, coord_transform } from "@f0rbit/forge/pixi";
 
 // From a DOM PointerEvent (handles getBoundingClientRect + CSS-pixel→canvas-buffer DPR scaling)
-const world = event_to_world(e, canvas, app.camera);
+const clicked = event_to_world(e, canvas_el, app.camera);
 
 // From raw canvas coords
-const world = app.camera.screen_to_world({ x: canvas_x, y: canvas_y });
+const from_canvas = app.camera.screen_to_world({ x: canvas_x, y: canvas_y });
 
 // Inverse
-const canvas = app.camera.world_to_screen({ x: world_x, y: world_y });
+const on_canvas = app.camera.world_to_screen({ x: world_x, y: world_y });
 
 // Snapshot of the current transform
 const t = coord_transform(app.camera);

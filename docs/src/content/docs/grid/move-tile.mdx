@@ -10,7 +10,7 @@ import { grid } from "@f0rbit/forge/grid";
 
 const g = grid({ cols: 20, rows: 11, tile: 16 });
 
-const r = g.move_tile(world, player, { dx: 1, dy: 0 }, {
+const r = g.move_tile(w, player, { dx: 1, dy: 0 }, {
   blocked_by: (c) => walls.has(g.key(c.x, c.y)),
 });
 if (r.ok && r.value.moved) {
@@ -92,7 +92,7 @@ Tile movement usually wants a periodic gate so taps register as discrete steps. 
 import { ticks_per_step } from "@f0rbit/forge/grid";
 
 const every = ticks_per_step(8, ctx.time.fixed_dt);  // 8 cells/sec
-schedule.add("update", movement_system, { every, name: "movement" });
+sch.add("update", movement_system, { every, name: "movement" });
 ```
 
 ## Migration from v0.2.0
@@ -100,11 +100,5 @@ schedule.add("update", movement_system, { every, name: "movement" });
 The standalone `move_tile` export is removed. Drop the `pos_c` and `grid` positional args:
 
 ```ts
-// v0.2.0
-import { move_tile } from "@f0rbit/forge/grid";
-import { pos_c } from "@f0rbit/forge";
-const r = move_tile(w, id, pos_c, g, { dx, dy }, { blocked_by });
-
-// v0.3.0
 const r = g.move_tile(w, id, { dx, dy }, { blocked_by });
 ```

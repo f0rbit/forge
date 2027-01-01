@@ -59,6 +59,8 @@ const my_bindings: Bindings = {
 Apply at any time:
 
 ```ts
+declare const input: Input;               // app.input
+
 input.bind(my_bindings);                  // replace
 input.bind(merge_bindings(input.bindings(), patch));  // patch existing
 ```

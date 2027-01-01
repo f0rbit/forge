@@ -7,8 +7,10 @@ description: Common patterns and recipes for implementing game mechanics
 
 ```ts
 import type { System } from "@f0rbit/forge";
-import { pos_c } from "@f0rbit/forge";
-import { player_c, vel_c } from "./components.ts";
+import { component, pos_c } from "@f0rbit/forge";
+import { player_c } from "./components.ts";
+
+const vel_c = component<{ dx: number; dy: number }>("vel");
 
 const speed = 80;
 
@@ -36,7 +38,7 @@ const radius_sq = 8 * 8;
 export const collection_system: System = (w, ctx) => {
   const players = w.query([pos_c, player_c] as const).collect();
   if (players.length === 0) return;
-  const score = ctx.res.get(score_r);
+  const score = ctx.res.get<{ value: number }>(score_r);
   if (!score.ok) return;
 
   for (const [, pp] of players) {
@@ -262,14 +264,18 @@ import { grid, ticks_per_step } from "@f0rbit/forge/grid";
 const g = grid({ cols: 20, rows: 11, tile: 16 });
 const every = ticks_per_step(8, ctx.time.fixed_dt);   // 8 cells/sec
 
-const movement_system: System = (w) => {
+declare const dir_c: Component<{ dx: -1 | 0 | 1; dy: -1 | 0 | 1 }>;
+declare const phase_r: ResKey<{ state: string }>;
+
+const movement_system: System = (w, ctx) => {
   for (const [id, , d] of w.query([pos_c, dir_c, player_c] as const).collect()) {
     if (d.dx === 0 && d.dy === 0) continue;
     const r = g.move_tile(w, id, d, {
       blocked_by: (c) => walls.has(g.key(c.x, c.y)),
     });
     if (r.ok && r.value.moved && r.value.to.x === exit.x && r.value.to.y === exit.y) {
-      ctx.res.get(phase_r)!.value.state = "won";
+      const phase = ctx.res.get(phase_r);
+      if (phase.ok) phase.value.state = "won";
     }
   }
 };

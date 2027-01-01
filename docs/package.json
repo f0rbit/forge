@@ -6,6 +6,7 @@
 		"dev": "astro dev",
 		"build": "astro build",
 		"check": "astro check",
+		"docs:samples": "bun scripts/check-samples.ts",
 		"test": "bun test ./test",
 		"preview": "astro preview",
 		"astro": "astro"

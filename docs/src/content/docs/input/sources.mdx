@@ -21,9 +21,9 @@ const src = browser_source({
   target: window,                  // EventTarget; defaults to globalThis.window
   pads: "all",                     // or readonly [0, 1] etc.
   deadzone: 0.15,
-  get_time: () => time.tick,       // stamped into every RawInput.t
+  get_time: () => app.time.tick,   // stamped into every RawInput.t
 });
-input.source(src);
+app.input.source(src);
 // ...later...
 src.dispose();
 ```
@@ -33,6 +33,7 @@ src.dispose();
 `RawInput` is a discriminated union of 9 variants:
 
 ```ts
+type RawInput =
 | { kind: "key.down";        code: string;     pad: null;    t: number }
 | { kind: "key.up";          code: string;     pad: null;    t: number }
 | { kind: "mouse.down";      button: 0|1|2;    x: number; y: number; pad: null; t: number }
@@ -49,6 +50,8 @@ src.dispose();
 ## Subscribing to input events
 
 ```ts
+declare const input: Input; // app.input
+
 const off = input.on_raw(events => log_them(events));
 const off2 = input.on_pre_advance(() => save_prev_state());
 const off3 = input.on_advance(() => write_replay_frame());

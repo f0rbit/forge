@@ -55,11 +55,12 @@ When opaque entities live as ECS components, derive `is_blocking` from a [`grid_
 import { grid, grid_index, grid_index_sync_system } from "@f0rbit/forge/grid";
 
 const g = grid({ cols: 20, rows: 11, tile: 16 });
-const wall_idx = grid_index(world, pos_c, g, wall_c);
-schedule.add("pre", grid_index_sync_system(wall_idx), "wall.idx");
+const wall_idx = grid_index(w, pos_c, g, wall_c);
+sch.add("pre", grid_index_sync_system(wall_idx), "wall.idx");
+
+declare const player: { x: number; y: number }; // from a query for the player position
 
 const fov_system: System = (w) => {
-  const player = /* query for player position */;
   const visible = g.line_of_sight({
     from: g.world_to_cell(player.x, player.y),
     radius: 6,
@@ -98,10 +99,5 @@ If you're flipping `sprite_c.visible` on hundreds of tiles per FOV update, do a 
 The standalone `line_of_sight` export is removed. Drop the `grid: g` slot from your opts:
 
 ```ts
-// v0.2.0
-import { line_of_sight } from "@f0rbit/forge/grid";
-const visible = line_of_sight({ from, radius: 6, grid: g, is_blocking });
-
-// v0.3.0
 const visible = g.line_of_sight({ from, radius: 6, is_blocking });
 ```

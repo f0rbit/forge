@@ -26,9 +26,9 @@ const bar = w.spawn(
 ```ts
 type Follow = { target: Id; offset: { x: number; y: number } };
 
-const follow_c: Component<Follow>;
+declare const follow_c: Component<Follow>;
 
-const follow_system: (pos_component: Component<{ x: number; y: number }>) => System;
+declare const follow_system: (pos_component: Component<{ x: number; y: number }>) => System;
 ```
 
 The `follow_system` factory takes the position component to read/write. Pass `pos_c` for the canonical forge position, or pass your own component if your game owns a custom (e.g. smoothed `visual_pos`) component.

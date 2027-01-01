@@ -6,6 +6,8 @@ description: Persistent overlay annotations with TTL tracking
 Pins survive frames (until their TTL elapses), so they're for **persistent overlay annotations**, not one-off shapes:
 
 ```ts
+declare const debug: Debug; // ctx.debug inside a system
+
 debug.pin(entity, { kind: "label", data: "boss", ttl: 120 });   // 120 ticks
 debug.pin(entity, { kind: "box",   data: { w: 16, h: 16 } });   // default ttl 60
 debug.pin(entity, { kind: "arrow", data: { tx: 50, ty: 50 } });

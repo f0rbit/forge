@@ -9,9 +9,9 @@ description: Cell-keyed spatial lookup over an entity component, with optional m
 import { grid, grid_index, grid_index_sync_system } from "@f0rbit/forge/grid";
 
 const g = grid({ cols: 20, rows: 11, tile: 16 });
-const wall_idx = grid_index(world, pos_c, g, wall_c);
+const wall_idx = grid_index(w, pos_c, g, wall_c);
 
-schedule.add("pre", grid_index_sync_system(wall_idx), "wall.idx");
+sch.add("pre", grid_index_sync_system(wall_idx), "wall.idx");
 ```
 
 ## Shape
@@ -24,14 +24,14 @@ type GridIndex = {
   refresh: () => void;
 };
 
-const grid_index: <P extends { x: number; y: number }>(
+declare const grid_index: <P extends { x: number; y: number }>(
   w: World,
   pos_c: Component<P>,
   grid: Grid,
   filter?: Component<any>,
 ) => GridIndex;
 
-const grid_index_sync_system: (idx: GridIndex) => System;
+declare const grid_index_sync_system: (idx: GridIndex) => System;
 ```
 
 ## Operations
@@ -52,9 +52,9 @@ const monsters = grid_index(w, pos_c, g, monster_c);
 const items    = grid_index(w, pos_c, g, item_c);
 const walls    = grid_index(w, pos_c, g, wall_c);
 
-schedule.add("pre", grid_index_sync_system(monsters), "monster.idx");
-schedule.add("pre", grid_index_sync_system(items),    "item.idx");
-schedule.add("pre", grid_index_sync_system(walls),    "wall.idx");
+sch.add("pre", grid_index_sync_system(monsters), "monster.idx");
+sch.add("pre", grid_index_sync_system(items),    "item.idx");
+sch.add("pre", grid_index_sync_system(walls),    "wall.idx");
 ```
 
 ## Lookup pattern

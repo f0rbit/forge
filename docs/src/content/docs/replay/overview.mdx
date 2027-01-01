@@ -51,12 +51,12 @@ A low-level overload `replay.record(input, { seed, fixed_dt, get_tick })` is ava
 ## Playback
 
 ```ts
-const doc: ReplayDoc = /* ... loaded from disk ... */;
-const player = replay.play(doc, input, () => time.tick);
+declare const doc: ReplayDoc; // loaded from disk
+const player = replay.play(doc, app.input, () => app.time.tick);
 
 while (!player.complete()) {
-  time.advance(doc.fixed_dt);
-  schedule.tick(world, ctx);
+  app.time.advance(doc.fixed_dt);
+  app.schedule.tick(app.world, app.ctx());
 }
 
 player.detach();

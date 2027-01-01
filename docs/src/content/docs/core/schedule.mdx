@@ -16,7 +16,7 @@ sch.add("update",  movement,      "movement");
 sch.add("post",    collisions,    "collisions");
 sch.add("render",  draw_overlays, "ui.overlays");
 
-sch.tick(world, ctx);  // pumps input + runs every stage in order
+sch.tick(w, ctx);  // pumps input + runs every stage in order
 ```
 
 ## `add(stage, sys, opts?)`
@@ -30,11 +30,9 @@ type AddOpts = {
   name?: string;    // system name (default `__sys_<n>`)
 };
 
-schedule.add(
-  stage: Stage,
-  system: System,
-  opts?: AddOpts | string,
-): Schedule;
+type Schedule = {
+  add: (stage: Stage, system: System, opts?: AddOpts | string) => Schedule;
+};
 ```
 
 Three forms in practice:

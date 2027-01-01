@@ -7,6 +7,8 @@ description: Register custom palette commands with argument validation
 import { palette, type Command } from "@f0rbit/forge";
 import { z } from "zod";
 
+declare const score_r: ResKey<{ value: number }>;
+
 const give_coins: Command<readonly [number]> = {
   name: "give_coins",
   desc: "add N coins to the score",
