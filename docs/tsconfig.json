@@ -2,6 +2,18 @@
 	"extends": "astro/tsconfigs/strict",
 	"compilerOptions": {
 		"jsx": "preserve",
-		"jsxImportSource": "solid-js"
-	}
+		"jsxImportSource": "@solidjs/web",
+		"paths": {
+			"@f0rbit/forge": ["../src/index.ts"],
+			"@f0rbit/forge/pixi": ["../src/pixi/index.ts"],
+			"@f0rbit/forge/debug": ["../src/debug/index.ts"],
+			"@f0rbit/forge/storage": ["../src/storage/index.ts"],
+			"@f0rbit/forge/presets": ["../src/presets/index.ts"],
+			"@f0rbit/forge/grid": ["../src/grid/index.ts"],
+			"@f0rbit/forge/light": ["../src/pixi/light/index.ts"],
+			"@f0rbit/forge/autotile": ["../src/autotile/index.ts"]
+		}
+	},
+	"include": [".astro/types.d.ts", "src/**/*", "astro.config.mjs"],
+	"exclude": ["node_modules", "dist"]
 }

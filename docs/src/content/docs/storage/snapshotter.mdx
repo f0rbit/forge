@@ -51,8 +51,11 @@ if (!restored.ok) console.error(restored.error);
 ```ts
 import { save, load } from "@f0rbit/forge/storage";
 
-await save(world, snap, store, "auto", { time, rng, res });
-await load(world, snap, store, "auto", { time, rng, res });
+declare const snapshots: Store<Snapshot>; // e.g. engine_store().snapshots
+
+const opts = { time: app.time, rng: app.rng, res: app.res };
+await save(w, snap, snapshots, "auto", opts);
+await load(w, snap, snapshots, "auto", opts);
 ```
 
 Both return `Result<..., SaveError>` where `SaveError = { kind: "snapshot"; cause } | { kind: "store"; cause }`.

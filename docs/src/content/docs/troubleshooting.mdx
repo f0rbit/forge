@@ -52,7 +52,7 @@ Production builds skip the check — the underlying behavior is the same (undefi
 - **`time.scale`** — game-time multiplier. `0.5` = slow-mo, `2.0` = fast-forward, `0` = paused. Writable.
 - **`camera.viewport().scale`** — pixel scale (integer in pixel-perfect modes). Read-only; controlled by camera mode + window size.
 
-The HUD label is `tscale` (time-scale) — it always reports `time.scale`. The palette command is also `tscale`.
+The HUD label is `tscale` (time-scale) — it always reports `time.scale`. To slow the simulation from the palette, use `/slowmo <factor>`.
 
 ## FP drift on `fixed_dt: 1/60`
 

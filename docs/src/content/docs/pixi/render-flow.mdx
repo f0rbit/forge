@@ -13,7 +13,7 @@ PixelatedPope-style ([source](https://www.html5gamedevs.com/topic/45827-pixelpop
 3. Stage rendered to canvas (default render path)
 ```
 
-This keeps the world container at **design coordinates** — no per-frame container scaling. Subpixel artifacts go away because the only resampling is texture→canvas, controlled by `scaleMode`.
+This keeps the world container at **design coordinates** — no per-frame container scaling. Subpixel artifacts go away because the only resampling is from texture to canvas, controlled by `scaleMode`.
 
 Debug overlay and palette overlay are added **directly to the stage** (not the world). They render in *screen space* — when the camera scales the surface, debug labels stay readable. If you want a debug shape in *world space*, draw it inside a system that projects via `camera.world_to_screen`.
 

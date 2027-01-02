@@ -9,7 +9,9 @@ type Inspection = {
   components: readonly { name: string; data: unknown }[];
 };
 
-const i = debug.inspect(world, entity);
+declare const debug: Debug; // ctx.debug inside a system
+
+const i = debug.inspect(w, entity);
 // → { entity: 5, components: [{ name: "pos", data: { x: 80, y: 40 } }, { name: "vel", data: ... }] }
 ```
 

@@ -30,7 +30,7 @@ w.count();                  // → 0
 | Method | Signature | Notes |
 |---|---|---|
 | `spawn` | `(...c: [Component<T>, T][]) => Id` | Returns a fresh integer id. |
-| `spawn_many` | `(count, factory) | (specs[]) => readonly Id[]` | Bulk-spawn — count + factory or array of spec arrays. See below. |
+| `spawn_many` | `(count, factory) \| (specs[]) => readonly Id[]` | Bulk-spawn — count + factory or array of spec arrays. See below. |
 | `despawn` | `(id) => Result<void, EngineError>` | Removes from every store. |
 | `despawn_marked` | `(...markers) => number` | Bulk-despawn every entity with ALL given markers. Returns count. |
 | `has` | `(id, c) => boolean` | Pure check, no allocation. |

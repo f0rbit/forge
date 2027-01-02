@@ -12,8 +12,10 @@ type DebugStats = {
   system_us: Record<string, number>;
 };
 
+declare const debug: Debug; // ctx.debug inside a system
+
 debug.stats();              // → DebugStats (live reference)
-debug.tick_stats(world, time, fps?);   // bumps tick + entities, optionally sets fps
+debug.tick_stats(w, ctx.time, fps);    // bumps tick + entities; fps is optional
 debug.timing("collisions", 87);        // record a system's microsecond cost
 debug.counter("pickups", 3);           // arbitrary named counter
 debug.counters();                       // → Record<string, number | string>

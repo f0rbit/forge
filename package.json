@@ -62,7 +62,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check:determinism": "bun tools/no-throws.ts",
-    "gate": "bun install --frozen-lockfile && bun run check:determinism && bun run typecheck && CI=true bun test && bun run build && cd docs && bun install --frozen-lockfile && bun run build",
+    "gate": "bun install --frozen-lockfile && bun run check:determinism && bun run typecheck && CI=true bun test && bun run build && cd docs && bun install --frozen-lockfile && bun run test && bun run docs:samples && bun run check && bun run build && bun run docs:glyphs",
     "docs:install": "cd docs && bun install",
     "docs:dev": "cd docs && bun run dev",
     "docs:build": "cd docs && bun run build",

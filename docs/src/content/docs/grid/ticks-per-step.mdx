@@ -16,7 +16,7 @@ const every = ticks_per_step(8, ctx.time.fixed_dt);
 ## Shape
 
 ```ts
-const ticks_per_step: (cells_per_second: number, fixed_dt: number) => number;
+declare const ticks_per_step: (cells_per_second: number, fixed_dt: number) => number;
 ```
 
 Implementation: `Math.max(1, Math.round(1 / (cells_per_second * fixed_dt)))`. Returns at least 1 — never returns a step gate of 0.
@@ -52,7 +52,7 @@ import { ticks_per_step } from "@f0rbit/forge/grid";
 import { schedule } from "@f0rbit/forge";
 
 const sch = schedule();
-const every = ticks_per_step(8, time.fixed_dt);
+const every = ticks_per_step(8, 1 / 60); // your fixed_dt
 
 sch.add("update", movement_system, { every, name: "movement" });
 ```
@@ -62,6 +62,8 @@ sch.add("update", movement_system, { every, name: "movement" });
 When you call `g.move_tile` inside a periodic system, the gate handles cadence — the system body just performs one step:
 
 ```ts
+declare const dir_c: Component<{ dx: -1 | 0 | 1; dy: -1 | 0 | 1 }>;
+
 const movement_system: System = (w) => {
   for (const [id, , d] of w.query([pos_c, dir_c, player_c] as const)) {
     if (d.dx === 0 && d.dy === 0) continue;

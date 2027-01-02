@@ -3,7 +3,10 @@ title: Reference
 description: Complete exports table for every @f0rbit/forge subpath, generated from a typed data module.
 ---
 
-import { anchor, sections, totalExportCount } from "../../data/exports.ts";
+import ApiTable, { ApiFilter } from "@f0rbit/ui/starlight/api-table";
+import CategoryList from "../../components/CategoryList.astro";
+import { description, rows } from "../../data/api-rows.ts";
+import { sections, totalExportCount } from "../../data/exports.ts";
 
 The full public surface of `@f0rbit/forge` — every export across all {sections.length} subpaths, with kind, signature, and a one-line description. Sourced from a typed `data/exports.ts` module that doubles as the data behind [`/llms.txt`](/forge/llms.txt).
 
@@ -11,37 +14,84 @@ For LLM consumption, fetch the plain-text version at `/forge/llms.txt`. For deep
 
 **Total exports:** {totalExportCount} across {sections.length} subpaths.
 
-{sections.map((section) => (
-  <section>
-    <h2 id={anchor(section.subpath)}>
-      <code>{section.subpath}</code>
-    </h2>
-    <p>{section.description}</p>
-    {section.categories.map((category) => (
-      <div>
-        <h3>{category.name}</h3>
-        {category.description && <p>{category.description}</p>}
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Kind</th>
-              <th>Signature</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            {category.exports.map((entry) => (
-              <tr>
-                <td><code>{entry.name}</code></td>
-                <td>{entry.kind}</td>
-                <td>{entry.signature ? <code>{entry.signature}</code> : "—"}</td>
-                <td>{entry.description}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ))}
-  </section>
-))}
+<ApiFilter client:load />
+
+<span id="-f0rbit-forge" />
+
+## `@f0rbit/forge`
+
+{description("@f0rbit/forge")}
+
+<CategoryList subpath="@f0rbit/forge" />
+
+<ApiTable client:load group="@f0rbit/forge" entries={rows("@f0rbit/forge")} />
+
+<span id="-f0rbit-forge-pixi" />
+
+## `@f0rbit/forge/pixi`
+
+{description("@f0rbit/forge/pixi")}
+
+<CategoryList subpath="@f0rbit/forge/pixi" />
+
+<ApiTable client:load group="@f0rbit/forge/pixi" entries={rows("@f0rbit/forge/pixi")} />
+
+<span id="-f0rbit-forge-debug" />
+
+## `@f0rbit/forge/debug`
+
+{description("@f0rbit/forge/debug")}
+
+<CategoryList subpath="@f0rbit/forge/debug" />
+
+<ApiTable client:load group="@f0rbit/forge/debug" entries={rows("@f0rbit/forge/debug")} />
+
+<span id="-f0rbit-forge-storage" />
+
+## `@f0rbit/forge/storage`
+
+{description("@f0rbit/forge/storage")}
+
+<CategoryList subpath="@f0rbit/forge/storage" />
+
+<ApiTable client:load group="@f0rbit/forge/storage" entries={rows("@f0rbit/forge/storage")} />
+
+<span id="-f0rbit-forge-grid" />
+
+## `@f0rbit/forge/grid`
+
+{description("@f0rbit/forge/grid")}
+
+<CategoryList subpath="@f0rbit/forge/grid" />
+
+<ApiTable client:load group="@f0rbit/forge/grid" entries={rows("@f0rbit/forge/grid")} />
+
+<span id="-f0rbit-forge-presets" />
+
+## `@f0rbit/forge/presets`
+
+{description("@f0rbit/forge/presets")}
+
+<CategoryList subpath="@f0rbit/forge/presets" />
+
+<ApiTable client:load group="@f0rbit/forge/presets" entries={rows("@f0rbit/forge/presets")} />
+
+<span id="-f0rbit-forge-light" />
+
+## `@f0rbit/forge/light`
+
+{description("@f0rbit/forge/light")}
+
+<CategoryList subpath="@f0rbit/forge/light" />
+
+<ApiTable client:load group="@f0rbit/forge/light" entries={rows("@f0rbit/forge/light")} />
+
+<span id="-f0rbit-forge-autotile" />
+
+## `@f0rbit/forge/autotile`
+
+{description("@f0rbit/forge/autotile")}
+
+<CategoryList subpath="@f0rbit/forge/autotile" />
+
+<ApiTable client:load group="@f0rbit/forge/autotile" entries={rows("@f0rbit/forge/autotile")} />

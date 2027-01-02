@@ -3,8 +3,10 @@ title: "Sprite"
 description: "Display and manipulate sprites with position, anchor, tint, and visibility"
 ---
 
+import Icon from "@f0rbit/ui/landing/Icon.astro";
+
 ```ts
-import { sprite_c, type SpriteData } from "@f0rbit/forge/pixi";
+import { sprite_c } from "@f0rbit/forge/pixi";
 
 type SpriteData = {
   texture: string;                    // alias of an image OR atlas
@@ -14,6 +16,7 @@ type SpriteData = {
   visible?: boolean;
   z?: number;                         // zIndex within world container
   scale?: { x: number; y: number };   // non-uniform scale, defaults (1, 1)
+  alpha?: number;                     // 0–1 opacity
 };
 
 w.spawn(
@@ -76,7 +79,7 @@ sprite.set(w, player, { scale: { x: -1, y: 1 } });
 This is the only valid way to do non-uniform scale on a PIXI sprite. Common uses:
 
 - HUD vs world sprite ratios on a single design surface.
-- Pixel-art atlas frames at non-1× factors (e.g. 16×16 atlas → 8 px tiles via `scale: { x: 0.5, y: 0.5 }`).
+- Pixel-art atlas frames at non-1× factors (e.g. 16×16 atlas<Icon name="arrow-right" label="to" attach /> 8 px tiles via `scale: { x: 0.5, y: 0.5 }`).
 - Mirroring/flipping for left/right-facing sprites without a separate atlas frame.
 
 The system applies scale every tick the entity is in the `(pos_c, sprite_c)` query, so reactive changes (`sprite.set(w, id, { scale: { x: -1, y: 1 } })`) take effect on the next post-tick.
@@ -88,8 +91,7 @@ The system applies scale every tick the entity is in the `(pos_c, sprite_c)` que
 ```ts
 // v0.2.0
 const sd = w.get(id, sprite_c);
-if (!sd.ok) return;
-w.set(id, sprite_c, { ...sd.value, visible: false });
+if (sd.ok) w.set(id, sprite_c, { ...sd.value, visible: false });
 
 // v0.3.0
 sprite.set(w, id, { visible: false });

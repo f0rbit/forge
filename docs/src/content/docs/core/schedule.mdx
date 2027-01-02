@@ -3,7 +3,9 @@ title: Schedule
 description: Fixed-order execution of systems in stages — startup, pre, update, post, render.
 ---
 
-Stages run in a fixed order each tick: `startup → pre → update → post → render`. `startup` runs once on the first `tick`. The other four run every tick in insertion order.
+import Icon from "@f0rbit/ui/landing/Icon.astro";
+
+Stages run in a fixed order each tick: `startup`<Icon name="arrow-right" label="then" attach /> `pre`<Icon name="arrow-right" label="then" attach /> `update`<Icon name="arrow-right" label="then" attach /> `post`<Icon name="arrow-right" label="then" attach /> `render`. `startup` runs once on the first `tick`. The other four run every tick in insertion order.
 
 ```ts
 import { schedule } from "@f0rbit/forge";
@@ -16,7 +18,7 @@ sch.add("update",  movement,      "movement");
 sch.add("post",    collisions,    "collisions");
 sch.add("render",  draw_overlays, "ui.overlays");
 
-sch.tick(world, ctx);  // pumps input + runs every stage in order
+sch.tick(w, ctx);  // pumps input + runs every stage in order
 ```
 
 ## `add(stage, sys, opts?)`
@@ -30,11 +32,9 @@ type AddOpts = {
   name?: string;    // system name (default `__sys_<n>`)
 };
 
-schedule.add(
-  stage: Stage,
-  system: System,
-  opts?: AddOpts | string,
-): Schedule;
+type Schedule = {
+  add: (stage: Stage, system: System, opts?: AddOpts | string) => Schedule;
+};
 ```
 
 Three forms in practice:
@@ -63,7 +63,7 @@ For grid-game tile movement, pair with [`ticks_per_step(cells_per_second, fixed_
 
 The schedule fires `input.advance` before stages and `debug.frame()` after `render` automatically. You don't add input or debug systems by hand — the schedule does it.
 
-The `startup_done` flag is per-`schedule()` instance; if you `clear()` the world via `snapshotter.restore`, startup will not re-fire (this matches "loaded a save → don't re-spawn the level"). Recreate the schedule if you want a fresh startup pass.
+The `startup_done` flag is per-`schedule()` instance; if you `clear()` the world via `snapshotter.restore`, startup will not re-fire (this matches "loaded a save, so don't re-spawn the level"). Recreate the schedule if you want a fresh startup pass.
 
 ## Migration from v0.2.0 `add_periodic`
 

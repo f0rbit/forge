@@ -1,0 +1,3 @@
+[test]
+# docs/test needs the docs install and its preload; `cd docs && bun run test` runs it.
+root = "test"

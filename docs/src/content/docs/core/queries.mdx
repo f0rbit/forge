@@ -55,6 +55,8 @@ Production builds (`NODE_ENV=production` or `globalThis.__DEV__ = false`) skip t
 The canonical *collect-then-mutate* pattern from `coin-collector/src/systems/collection.ts`:
 
 ```ts
+declare const score_r: ResKey<{ value: number }>;
+
 export const collection_system: System = (w, ctx) => {
   const players = w.query([pos_c, player_c] as const).collect();
   if (players.length === 0) return;

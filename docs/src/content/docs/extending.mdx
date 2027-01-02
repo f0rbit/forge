@@ -45,12 +45,12 @@ const spawn_at_cmd: Command<readonly [number, number]> = {
   desc: "spawn an enemy at (x, y)",
   args: z.tuple([z.number(), z.number()]),
   run: ([x, y], _ctx) => {
-    world.spawn([pos_c, { x, y }], [enemy_c, { aggro: 1 }]);
+    app.world.spawn([pos_c, { x, y }], [enemy_c, { aggro: 1 }]);
     return ok(`spawned enemy at ${x},${y}`);
   },
 };
 
-palette.register(spawn_at_cmd);
+app.palette.register(spawn_at_cmd);
 ```
 
 Wrap the registration in `if (is_dev())` to keep it out of production builds.
@@ -60,15 +60,15 @@ Wrap the registration in `if (is_dev())` to keep it out of production builds.
 The `Pin` data field is `unknown`. Push whatever shape you want:
 
 ```ts
-debug.pin(boss, { kind: "label", data: `hp: ${hp.value}/${hp.max}`, ttl: 0 });
-debug.pin(boss, { kind: "arrow", data: { tx: target.x, ty: target.y }, ttl: 0 });
+ctx.debug.pin(boss, { kind: "label", data: `hp: ${hp.value}/${hp.max}`, ttl: 0 });
+ctx.debug.pin(boss, { kind: "arrow", data: { tx: target.x, ty: target.y }, ttl: 0 });
 
 // in your render system, read them back:
-for (const pin of debug.pinned()) {
+for (const pin of ctx.debug.pinned()) {
   if (pin.kind === "arrow") {
     const { tx, ty } = pin.data as { tx: number; ty: number };
-    const pos = world.get(pin.id, pos_c);
-    if (pos.ok) debug.line(pos.value, { x: tx, y: ty }, "yellow");
+    const pos = w.get(pin.id, pos_c);
+    if (pos.ok) ctx.debug.line(pos.value, { x: tx, y: ty }, "yellow");
   }
 }
 ```

@@ -13,7 +13,7 @@ const p = palette();
 const snap = snapshotter().register(pos_c).register(vel_c);
 const store = engine_store();
 
-for (const cmd of builtins({ world, snapshotter: snap, snapshots: store.snapshots })) {
+for (const cmd of builtins({ world: app.world, snapshotter: snap, snapshots: store.snapshots })) {
   p.register(cmd);
 }
 ```
@@ -22,9 +22,6 @@ for (const cmd of builtins({ world, snapshotter: snap, snapshots: store.snapshot
 |---|---|---|---|
 | `save` | `<slot:string>` | `snapshotter.take` + `store.save` | `"saved to slot:<slot>"` / `"snapshot failed:..."` |
 | `load` | `<slot:string>` | `store.load` + `snapshotter.restore` | `"loaded from slot:<slot>"` / `"slot not found:..."` |
-| `pause` | — | Stashes prior `time.scale`, sets to 0 | `"paused"` |
-| `resume` | — | Restores prior scale (or 1) | `"resumed at scale <n>"` |
-| `tscale` | `<scale:number>` | Sets `time.scale` directly | `"time.scale=<n>"` |
 | `bind` | `<action:string> <trigger:string>` | Appends a digital trigger | `"bound jump -> Space"` |
 | `unbind` | `<action:string>` | Removes all triggers + axes for action | `"unbound jump"` |
 | `inspect` | `<id:int>` | Calls `debug.inspect` | `"#5\n  pos = {...}\n  vel = {...}"` |
@@ -36,5 +33,9 @@ for (const cmd of builtins({ world, snapshotter: snap, snapshots: store.snapshot
 - `key:<code>` — explicit key namespace.
 - `mouse:0` / `mouse:1` / `mouse:2` — mouse buttons.
 - `pad.button:<n>` — gamepad button.
+
+## Commands `boot()` registers
+
+`builtins()` does not include time control or replay commands. `boot()` registers `/replay-save` and `/replay-load` itself (they are disabled without `replay: { snapshotter }`). In debug mode it also registers `/pause`, `/resume`, `/step [n]`, `/slowmo <factor>` and `/normal`, plus `/screenshot` and `/dump-state` from the [debug surface](/forge/debug/surface/).
 
 All commands return `Result<string, CommandError>`; the palette UI shows the success string in green, the error string in red, for ~120 ticks.

@@ -17,7 +17,7 @@ const store = engine_store({ backend: "file", dir: "./saves" });
 //     }
 
 await store.snapshots.save("auto", taken.value);
-await store.bindings.save("default", input.bindings());
+await store.bindings.save("default", app.input.bindings());
 await store.prefs.save("user", { debug_enabled: true, time_scale: 1, autosave: false });
 ```
 

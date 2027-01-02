@@ -11,6 +11,8 @@ type ActionState = {
   value: number;  // for axes; 1 / 0 for digital
 };
 
+declare const input: Input;      // ctx.input inside a system
+
 input.pressed("jump");           // boolean
 input.just("jump");              // boolean — true ONLY on the tick of the down-edge
 input.released("jump");          // boolean — true ONLY on the tick of the up-edge

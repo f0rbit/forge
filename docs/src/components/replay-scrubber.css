@@ -1,0 +1,228 @@
+.fr-tool {
+	container: fr / inline-size;
+	display: grid;
+	gap: var(--space-md);
+	width: 100%;
+	padding: var(--space-ml);
+	border: 1px solid var(--border-card);
+	border-radius: var(--radius-lg);
+	font: var(--text-sm) / var(--text-sm-lh) var(--font);
+	text-align: start;
+}
+
+/* The landing hero draws the frame itself. */
+.hero-demo .fr-tool {
+	padding: 0;
+	border: 0;
+}
+
+.fr-tool * {
+	min-width: 0;
+}
+
+.fr-tool :is(h3, p, pre) {
+	margin: 0;
+}
+
+.fr-head,
+.fr-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-ms);
+}
+
+.fr-head {
+	justify-content: space-between;
+	gap: var(--space-xs) var(--space-md);
+}
+
+.fr-tool .fr-title {
+	font: var(--font-semibold) var(--text-sm) / var(--text-sm-lh) var(--font);
+}
+
+.fr-note {
+	font: var(--text-xs) / var(--text-xs-lh) var(--font);
+	color: var(--fg-subtle);
+}
+
+.fr-head .fr-note {
+	margin-inline-start: var(--space-xs);
+}
+
+.fr-link {
+	font-size: var(--text-xs);
+	color: var(--fg-muted);
+	white-space: nowrap;
+}
+
+.fr-link svg {
+	display: inline-block;
+	margin-inline-start: 0.25em;
+	vertical-align: -0.125em;
+}
+
+.fr-pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--space-ml);
+	align-items: start;
+}
+
+.fr-pile,
+.fr-controls {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-md);
+	align-content: start;
+}
+
+.fr-controls[hidden] {
+	display: none;
+}
+
+.fr-hero .fr-pile,
+.fr-hero .fr-controls {
+	gap: var(--space-ms);
+}
+
+.fr-stage {
+	position: relative;
+	border-radius: var(--radius);
+	background: var(--code-bg);
+}
+
+.fr-stage[hidden] {
+	display: none;
+}
+
+.fr-canvas {
+	position: absolute;
+	inset: 0;
+}
+
+.fr-canvas canvas {
+	display: block;
+}
+
+.fr-scene {
+	position: relative;
+	display: block;
+	width: 100%;
+	max-height: 13rem;
+}
+
+.fr-hero .fr-scene {
+	max-height: 9rem;
+}
+
+.fr-label {
+	fill: var(--fg-subtle);
+	font: var(--text-xs) var(--font-mono);
+}
+
+.fr-status {
+	position: absolute;
+	inset-block-start: var(--space-xs);
+	inset-inline-end: var(--space-ms);
+	font-size: var(--text-xs);
+	color: var(--fg-muted);
+}
+
+.fr-tool .btn {
+	font-size: var(--text-xs);
+}
+
+.fr-tool .slider {
+	width: 100%;
+}
+
+.fr-tool .slider-value {
+	font: var(--text-xs) / var(--text-xs-lh) var(--font-mono);
+}
+
+.fr-tool .slider-input:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.fr-tool .fr-step {
+	display: none;
+}
+
+.fr-tool .fr-tree {
+	font: var(--text-xs) / var(--text-sm-lh) var(--font-mono);
+}
+
+.fr-none {
+	color: var(--fg-muted);
+}
+
+.fr-tool pre {
+	padding: var(--space-md) var(--space-ml);
+	border-radius: var(--radius);
+	background: var(--code-bg);
+	color: var(--code-fg);
+	font: var(--text-xs) / var(--text-sm-lh) var(--font-mono);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.fr-inputs summary {
+	cursor: pointer;
+}
+
+.fr-inputs[open] summary {
+	margin-block-end: var(--space-ms);
+}
+
+.fr-tool .fr-noscript {
+	display: none;
+}
+
+@container fr (max-width: 615px) {
+	.fr-pair {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-md);
+	}
+
+	.fr-head .fr-note {
+		display: block;
+		margin: 0;
+	}
+}
+
+@media (max-width: 600px) {
+	.fr-tool {
+		padding: var(--space-md);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fr-tool .fr-play {
+		display: none;
+	}
+
+	.fr-tool .fr-step {
+		display: inline-flex;
+	}
+}
+
+@media (scripting: none) {
+	.fr-tool .fr-noscript {
+		display: block;
+	}
+
+	.fr-tool .fr-controls {
+		display: none;
+	}
+
+	.fr-inputs summary::before {
+		transform: rotate(90deg);
+	}
+
+	.fr-inputs::details-content {
+		display: block;
+		content-visibility: visible;
+	}
+}

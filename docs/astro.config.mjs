@@ -1,24 +1,42 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import solidJs from "@astrojs/solid-js";
+import { docsKit } from "@f0rbit/ui/starlight";
+import { forge_source } from "./forge-source.mjs";
 
 export default defineConfig({
 	site: "https://f0rbit.github.io",
 	base: "/forge",
 	output: "static",
+	vite: {
+		resolve: {
+			// Exact matches: a plain string alias would also capture every subpath.
+			alias: forge_source.map(({ specifier, path }) => ({ find: new RegExp(`^${specifier}$`), replacement: path })),
+			// The root install has its own PIXI, which `../src` would otherwise pull in as a second copy.
+			dedupe: ["pixi.js"],
+		},
+		// coin-collector ships TypeScript source that imports forge through the aliases above.
+		ssr: { noExternal: ["coin-collector"] },
+	},
 	integrations: [
 		solidJs(),
 		starlight({
 			title: "forge",
 			description: "TypeScript game engine on PIXI",
-			routeMiddleware: "./src/route-data.ts",
-			customCss: ["./src/styles/custom.css", "./src/styles/landing.css"],
-			components: {
-				ThemeSelect: "./src/components/starlight/ThemeSelect.astro",
-				PageTitle: "./src/components/starlight/PageTitle.astro",
-				SiteTitle: "./src/components/starlight/SiteTitle.astro",
-				Footer: "./src/components/starlight/Footer.astro",
-			},
+			plugins: [
+				docsKit({
+					name: "@f0rbit/forge",
+					mark: "./src/assets/mark.svg",
+					package: "../package.json",
+					// The kit adds the base path.
+					links: [
+						{ label: "GitHub", href: "https://github.com/f0rbit/forge" },
+						{ label: "npm", href: "https://www.npmjs.com/package/@f0rbit/forge" },
+						{ label: "Docs", href: "/" },
+					],
+				}),
+			],
+			customCss: ["./src/styles/custom.css"],
 			social: [{ icon: "github", label: "GitHub", href: "https://github.com/f0rbit/forge" }],
 			head: [
 				{

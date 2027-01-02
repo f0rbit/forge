@@ -24,9 +24,9 @@ unbound jump
 import { engine_store } from "@f0rbit/forge/storage";
 
 const store = engine_store();
-await store.bindings.save("default", input.bindings());
+await store.bindings.save("default", app.input.bindings());
 const loaded = await store.bindings.load("default");
-if (loaded.ok) input.bind(loaded.value);
+if (loaded.ok) app.input.bind(loaded.value);
 ```
 
 `engine_store.bindings` is a `Store<Bindings>` — same interface as `snapshots` (see the Storage section).

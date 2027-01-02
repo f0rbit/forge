@@ -4,7 +4,7 @@ description: "Play animations from atlases with deterministic frame timing and e
 ---
 
 ```ts
-import { anim_c, anim, atlas_registry_r, type AnimData } from "@f0rbit/forge";
+import { anim_c, anim, atlas_registry_r } from "@f0rbit/forge";
 
 type AnimData = {
   atlas: string;       // atlas alias
@@ -27,9 +27,9 @@ w.spawn(
 );
 
 // trigger a different sequence
-a.play(world, entity, "walk", { speed: 2, loop: true });
-a.stop(world, entity);
-a.playing(world, entity);  // → boolean
+a.play(w, entity, "walk", { speed: 2, loop: true });
+a.stop(w, entity);
+a.playing(w, entity);  // → boolean
 ```
 
 ## Whole-tick frame durations
@@ -60,8 +60,8 @@ res.set(anim_events_r, { events: [] });
 const buf = res.get(anim_events_r);
 if (buf.ok) {
   for (const ev of buf.value.events) {
-    if (ev.kind === "finished") /* ... */;
-    if (ev.kind === "looped")   /* ... */;
+    if (ev.kind === "finished") { /* ... */ }
+    if (ev.kind === "looped")   { /* ... */ }
   }
 }
 ```

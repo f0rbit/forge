@@ -8,6 +8,8 @@ Every `debug.line` / `circle` / `rect` / `text` call **enqueues** a draw command
 ```ts
 import { vec2 } from "@f0rbit/forge";
 
+declare const debug: Debug; // ctx.debug inside a system
+
 debug.line(vec2(0, 0), vec2(100, 50), "red");
 debug.circle(vec2(80, 40), 12, "yellow");
 debug.rect(50, 20, 32, 32, "green");
@@ -29,6 +31,7 @@ type DebugCmd =
 Headless tests can read frames directly:
 
 ```ts
+const { debug } = harness({ __dev__: true });
 debug.line(vec2(0, 0), vec2(10, 10));
 const cmds = debug.frame();
 expect(cmds).toHaveLength(1);

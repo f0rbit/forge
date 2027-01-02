@@ -5,7 +5,7 @@ description: "boot({ debug: true }) gates a tree-shakeable, AI-friendly surface 
 
 `boot({ debug: true })` opts into a canonical debug surface — `app.screenshot()`, the `window.__forge` global, and two new palette commands. Production builds (default `debug: false`) pay no cost: nothing is set on the global, no commands register, and the heavy code paths aren't exercised.
 
-This page covers Tier 1 (screenshot) and Tier 2 (state inspection). Time controls (`/pause`, `/step`, `/slowmo`) and replay export ship in later forge minors.
+This page covers Tier 1 (screenshot) and Tier 2 (state inspection). In debug mode `boot()` also registers the time controls (`/pause`, `/resume`, `/step`, `/slowmo`, `/normal`). Replay export (`/replay-save`, `/replay-load`) is covered by the [replay commands](/forge/palette/built-in-commands/#commands-boot-registers).
 
 ## Enabling
 
@@ -13,10 +13,12 @@ This page covers Tier 1 (screenshot) and Tier 2 (state inspection). Time control
 import { boot } from "@f0rbit/forge/pixi";
 import { is_dev } from "@f0rbit/forge/debug";
 
-const app = (await boot({
+const r = await boot({
   mount: "#game",
   debug: is_dev(),
-})).value!;
+});
+if (!r.ok) throw new Error(r.error.kind);
+const app = r.value;
 ```
 
 `is_dev()` resolves dev mode with safe-off defaults — `?debug=1`/`?debug=0` query param, then a `__DEV__` define, then `NODE_ENV === "development"`, then localhost, else `false`. Deployed pages default off; opt in live with `?debug=1`. Debug fixtures hard-code `debug: true`. See [Dev-Mode Gating](/forge/debug/dev-gating/) for the full precedence. Pass an object to tune individual tiers:
@@ -113,10 +115,10 @@ For AI-driven visual smoke tests via the Chrome DevTools MCP:
 await page.waitForFunction(() => Boolean(window.__forge));
 
 // 2. drive the palette via console eval:
-await page.evaluate(() => window.__forge.palette.exec("screenshot --console", null));
+await page.evaluate(() => window.__forge.palette.run("screenshot --console"));
 
 // 3. scrape the most recent console message for "[forge:screenshot]" — the second
 //    argument is a `data:image/png;base64,...` URL ready to attach to your test report.
 ```
 
-Note `palette.exec(line, ctx)` requires a `Ctx` argument today; a programmatic `palette.run(line)` that pre-binds the boot-time `Ctx` lands in the next forge minor.
+`palette.run(line)` uses the `Ctx` that `boot()` bound and resolves to the result string. `palette.exec(line, ctx)` is the lower-level form: you pass the `Ctx` and get a `Result` back.

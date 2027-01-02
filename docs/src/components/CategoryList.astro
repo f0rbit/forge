@@ -1,0 +1,16 @@
+---
+import { categories } from "../data/api-rows.ts";
+
+interface Props {
+	subpath: string;
+}
+---
+
+<dl class="api-categories">
+	{categories(Astro.props.subpath).map((category) => (
+		<div>
+			<dt>{category.name}</dt>
+			{category.description && <dd>{category.description}</dd>}
+		</div>
+	))}
+</dl>

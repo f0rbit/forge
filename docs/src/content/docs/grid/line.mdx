@@ -35,7 +35,7 @@ type Grid = {
 ## Use as projectile preview
 
 ```ts
-import { grid } from "@f0rbit/forge/grid";
+import { grid, type Cell } from "@f0rbit/forge/grid";
 
 const g = grid({ cols: 20, rows: 11, tile: 16 });
 
@@ -56,11 +56,6 @@ For symmetric FOV (radius-bounded, multi-target), prefer [`g.line_of_sight`](/fo
 The standalone `line` export is removed. Build a tiny throwaway grid if you need bare line math without a real one:
 
 ```ts
-// v0.2.0
-import { line } from "@f0rbit/forge/grid";
-for (const c of line(a, b)) { /* … */ }
-
-// v0.3.0
 import { grid } from "@f0rbit/forge/grid";
 const g = grid({ cols: 64, rows: 64, tile: 1 });
 for (const c of g.line(a, b)) { /* … */ }

@@ -3,6 +3,8 @@ title: Format and Semantics
 description: Replay file format and playback semantics with JSON/Zod validation.
 ---
 
+import ReplayScrubber from "../../../components/ReplayScrubber.tsx";
+
 ## Playback semantics
 
 Playback injects actions into the input stream before source events are drained. This ensures the world evolves identically to the original recording when seed, code, and `fixed_dt` all match.
@@ -34,7 +36,11 @@ if (r.success) doSomething(r.data as ReplayDoc);
 
 ## Example file
 
-A `coin-collector` win replay:
+A replay stores input changes, not frames. Below, [`coin-collector`](https://github.com/f0rbit/coin-collector), a small game where the player walks right to collect five coins, is re-run from a winning recording: the same inputs give the same game, so any tick you seek to shows the same positions and score every time.
+
+Movement begins at tick 1 and stops at tick 175, and a held axis keeps its value until a later event changes it. The run ends at tick 200 with a score of 50.
+
+<ReplayScrubber client:visible />
 
 ```json
 {
@@ -42,8 +48,8 @@ A `coin-collector` win replay:
   "seed": 1,
   "fixed_dt": 0.016666666666666666,
   "frames": [
-    { "tick": 0, "events": [{ "kind": "axis", "action": "move.x", "value": 1, "tick": 0 }] },
-    { "tick": 152, "events": [{ "kind": "axis", "action": "move.x", "value": 0, "tick": 152 }] }
+    { "tick": 1, "events": [{ "kind": "axis", "action": "move.x", "value": 1, "tick": 1 }] },
+    { "tick": 175, "events": [{ "kind": "axis", "action": "move.x", "value": 0, "tick": 175 }] }
   ]
 }
 ```
@@ -54,8 +60,8 @@ A `coin-collector` win replay:
 const json = replay.save(doc);                  // → string
 const r = replay.load(json);                    // → Result<ReplayDoc, ReplayError>
 if (r.ok) play(r.value);
-else if (r.error.kind === "replay_parse_error") /* malformed JSON */;
-else if (r.error.kind === "replay_validation_error") /* bad shape */;
+else if (r.error.kind === "replay_parse_error") console.error(r.error.message);    // malformed JSON
+else if (r.error.kind === "replay_validation_error") console.error(r.error.issues); // bad shape
 ```
 
 `replay.save` is `JSON.stringify`. `replay.load` parses, then validates against the Zod schema and returns `Result<ReplayDoc, ReplayError>`.
@@ -67,7 +73,7 @@ A `pipe()` chain alternative:
 ```ts
 import { pipe } from "@f0rbit/corpus";
 
-const result = pipe(replay.load(json))
+const result = await pipe(replay.load(json))
   .map(doc => ({ doc, sim: make_sim(doc) }))
-  .build();
+  .result();
 ```

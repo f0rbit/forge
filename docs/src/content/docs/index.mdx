@@ -8,20 +8,153 @@ head:
     content: "forge | TypeScript game engine on PIXI"
 ---
 
-import ScrollProgress from '../../components/landing/ScrollProgress.astro';
-import Hero from '../../components/landing/Hero.astro';
-import FeatureGrid from '../../components/landing/FeatureGrid.astro';
-import QuickStart from '../../components/landing/QuickStart.astro';
-import WhyForge from '../../components/landing/WhyForge.astro';
-import DeterminismCallout from '../../components/landing/DeterminismCallout.astro';
-import NextSteps from '../../components/landing/NextSteps.astro';
+import Mark from '@f0rbit/ui/starlight/Mark.astro';
+import Fact from '@f0rbit/ui/landing/Fact.astro';
+import FactList from '@f0rbit/ui/landing/FactList.astro';
+import Hero from '@f0rbit/ui/landing/Hero.astro';
+import Landing from '@f0rbit/ui/landing/Landing.astro';
+import LinkRows from '@f0rbit/ui/landing/LinkRows.astro';
+import Section from '@f0rbit/ui/landing/Section.astro';
+import Step from '@f0rbit/ui/landing/Step.astro';
+import Walkthrough from '@f0rbit/ui/landing/Walkthrough.astro';
+import ReplayScrubber from '../../components/ReplayScrubber.tsx';
+import { sections } from '../../data/exports.ts';
 
-<ScrollProgress />
-<div class="landing-page">
-  <Hero />
-  <FeatureGrid />
-  <QuickStart />
-  <WhyForge />
-  <DeterminismCallout />
-  <NextSteps />
-</div>
+export const paths = sections.map((section) => section.subpath.split('/')[2] ?? 'core');
+export const counts = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+<Landing>
+	<Hero
+		slot="hero"
+		title="forge"
+		summary="TypeScript game engine on PIXI v8. Functional, composition-first, deterministic by construction. Replay recorded actions or run tests headless under bun test."
+		start="#quick-start"
+		links={[
+			{ label: "Documentation", href: "quick-start/" },
+			{ label: "Core features", href: "#features" },
+			{ label: "Determinism contract", href: "#subject" },
+		]}
+	>
+		<Mark slot="mark" />
+		<div slot="demo" class="live-demo">
+			<ReplayScrubber variant="hero" href="/forge/replay/format/" client:visible />
+		</div>
+	</Hero>
+
+	<Section slot="first-run" id="quick-start" title="First run">
+		<Walkthrough guide={{ label: "Read the full walkthrough", href: "quick-start/" }}>
+			<Step title="Install forge and PIXI">
+
+Only `/pixi`, `/light` and `/autotile` need `pixi.js`. Skip it for headless tests.
+
+```sh
+bun add @f0rbit/forge
+bun add pixi.js@^8
+```
+
+			</Step>
+			<Step title="Boot the renderer">
+
+Add `<div id="root"></div>` to your page. In the browser entry module, start with a 320 × 180 camera.
+
+```ts
+import { component, pos_c } from "@f0rbit/forge"
+import { boot, sprite_c } from "@f0rbit/forge/pixi"
+import { presets } from "@f0rbit/forge/presets"
+
+const player_c = component<true>("player")
+
+const r = await boot({
+  mount: "#root",
+  window: { width: globalThis.innerWidth, height: globalThis.innerHeight },
+  camera: { design: { width: 320, height: 180 }, mode: "letterbox" },
+  bindings: presets.movement_2d
+})
+if (!r.ok) throw new Error(r.error.kind)
+const app = r.value
+```
+
+			</Step>
+			<Step title="Spawn the player">
+
+Place the sprite at the centre of the camera.
+
+```ts
+app.world.spawn(
+  [pos_c, { x: 160, y: 90 }],
+  [player_c, true],
+  [sprite_c, { texture: "__default__", frame: "__default_0__", anchor: { x: 0.5, y: 0.5 } }]
+)
+```
+
+			</Step>
+			<Step title="Move with the arrow keys">
+
+Register the movement system before starting the loop.
+
+```ts
+app.schedule.add("update", (w, ctx) => {
+  const [dx, dy] = ctx.input.vector("move.x", "move.y")
+  for (const [, p] of w.query([pos_c, player_c] as const)) {
+    p.x += dx * 60 * ctx.time.fixed_dt
+    p.y += dy * 60 * ctx.time.fixed_dt
+  }
+}, "player.move")
+
+app.start()
+```
+
+			</Step>
+		</Walkthrough>
+	</Section>
+
+	<Section slot="features" id="features" title="Core features">
+		<FactList>
+			<Fact term="Functional ECS">Composition over inheritance. Factories return records of methods over local state. No <code>this</code>, no classes.</Fact>
+			<Fact term="Deterministic">Integer ticks at 60 Hz by default, seeded mulberry32 and sorted iteration. See the replay guarantee below.</Fact>
+			<Fact term="Pixel-perfect">Two-stage rendering on a logical canvas, one-pixel scaling and five camera modes: letterbox, fit, extend, extend-x and extend-y.</Fact>
+			<Fact term="Headless tests">Run <code>bun test</code> against <code>harness()</code>. No DOM, canvas or browser. Replay JSON doubles as an integration fixture.</Fact>
+			<Fact term="Action-first input">Bindings unify keyboard, mouse and gamepad. Record actions, not keys, so replays work across rebindings.</Fact>
+			<Fact term="Typed results">Fallible engine operations return <code>@f0rbit/corpus</code> Result values instead of throwing. The renderer catches PIXI initialisation errors at the boundary.</Fact>
+		</FactList>
+	</Section>
+
+	<Section slot="why" id="why" title="Why forge?">
+		<FactList>
+			<Fact term="Orchestrator-friendly">The schedule is a flat record of insertion-ordered systems. Plugins install over <code>(world, schedule)</code>, so you can compose and test them independently.</Fact>
+			<Fact term="One package">One install exposes {counts[paths.length] ?? paths.length} public paths: {paths.slice(0, -1).join(', ')} and {paths.at(-1)}. Nothing leaks accidentally.</Fact>
+			<Fact term="Terminal-first development">No GUI editor, node graph or scripting language. Use Vim and the in-game palette. Edit TypeScript, restart, replay.</Fact>
+			<Fact term="Replay as fixture">Save a winning run once and replay it on every CI run. Send a 12-second JSON file to reproduce a bug instead of describing the keystrokes.</Fact>
+		</FactList>
+	</Section>
+
+	<Section slot="reference" id="subject" title="Determinism contract">
+
+The same seed, `fixed_dt`, recorded action stream and code produce a byte-identical world hash on every run. Save/load round-trips are bit-exact. That makes replay tests cheap regression coverage. This is the engine's hard guarantee and the foundation of replay-as-fixture testing.
+
+		<table>
+			<thead><tr><th scope="col">Guaranteed</th><th scope="col">Banned outside src/pixi/</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Integer time.tick</th><td>Date.now()</td></tr>
+				<tr><th scope="row">Insertion-ordered systems</th><td>Math.random()</td></tr>
+				<tr><th scope="row">Sorted entity iteration</th><td>setTimeout / setInterval</td></tr>
+				<tr><th scope="row">Seeded mulberry32 RNG</th><td>pixi.js imports</td></tr>
+				<tr><th scope="row">Action streams over raw events</th><td>Async game logic (no await in systems)</td></tr>
+			</tbody>
+		</table>
+
+These are engine rules. Explicitly annotated developer-only debug commands can read the clock outside the simulation.
+
+	</Section>
+
+	<Section slot="next" id="next" title="Next steps">
+		<LinkRows
+			rows={[
+				{ title: "Core concepts", href: "core/world/", detail: "World, components, queries, schedule, time, RNG and resources." },
+				{ title: "Input model", href: "input/action-model/", detail: "Action-first bindings for keyboard, mouse and gamepad." },
+				{ title: "Cookbook", href: "cookbook/", detail: "Copy-pasteable recipes for movement, collision, scoring and level loading." },
+				{ title: "Source on GitHub", href: "https://github.com/f0rbit/forge", detail: "Engine source, design docs and change log." },
+			]}
+		/>
+	</Section>
+</Landing>

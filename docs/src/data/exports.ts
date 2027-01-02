@@ -19,6 +19,37 @@ export interface SubpathSection {
 	categories: ExportCategory[];
 }
 
+const time_controls: ExportCategory = {
+	name: "Time controls",
+	description: "Gate resources and palette commands behind /pause, /resume, /step, /slowmo and /normal.",
+	exports: [
+		{ name: "debug_pause_r", kind: "constant", signature: "ResKey<DebugPause>", description: "Resource key for the pause gate. While `value` is true, the boot() tick wrapper skips time.advance." },
+		{ name: "slowmo_r", kind: "constant", signature: "ResKey<Slowmo>", description: "Resource key for the slowmo factor that scales real_dt before time.advance." },
+		{ name: "time_controls_cmds", kind: "function", signature: "(deps: TimeControlsDeps) => readonly Command[]", description: "Build the pause, resume, step, slowmo and normal palette commands without registering them." },
+		{ name: "make_time_controls", kind: "factory", signature: "(deps: TimeControlsDeps, register, unregister) => TimeControls", description: "Seed both gate resources, register the time control commands, and return a handle that unregisters them." },
+		{ name: "DebugPause", kind: "type", signature: "{ value: boolean }", description: "Value of the pause gate resource." },
+		{ name: "Slowmo", kind: "type", signature: "{ factor: number }", description: "Value of the slowmo resource. 1 is normal speed; 0 is an effective pause." },
+		{ name: "TimeControls", kind: "type", signature: "{ dispose, is_paused, slowmo_factor }", description: "Handle returned by make_time_controls()." },
+		{ name: "TimeControlsDeps", kind: "type", signature: "{ res: Resources; tick_once: (fixed_dt) => void; fixed_dt: () => number }", description: "What the time control commands need. `tick_once` runs one gameplay tick for /step." },
+	],
+};
+
+const replay_export: ExportCategory = {
+	name: "Replay export",
+	description: "Save a snapshot plus input log to storage and load it back, via /replay-save and /replay-load.",
+	exports: [
+		{ name: "replay_builtins", kind: "function", signature: "(deps: ReplayBuiltinDeps) => readonly Command[]", description: "Build the replay-save and replay-load palette commands. boot() registers them itself; use this to wire your own palette." },
+		{ name: "replay_export_schema", kind: "schema", signature: "ZodType<ReplayExport>", description: "Zod schema for a saved replay payload. Loads are validated against it." },
+		{ name: "replay_storage_key", kind: "function", signature: "(app_id: string, name: string) => string", description: "Storage key for a saved replay: `forge:replay:<app_id>:<name>`." },
+		{ name: "REPLAY_EXPORT_VERSION", kind: "constant", signature: "1", description: "Format version written into every saved replay payload." },
+		{ name: "ReplayExport", kind: "type", signature: "{ version, app_id, name, timestamp, head_tick, snapshot, replay }", description: "A saved replay: the world snapshot and the recorded ReplayDoc." },
+		{ name: "ReplayExportError", kind: "type", description: "Error union for replay export — disabled, storage unavailable or failing, not found, parse or validation failure." },
+		{ name: "ReplayBuiltinDeps", kind: "type", signature: "{ world, snapshotter, recorder, input, get_app_id, attach_player?, now?, storage? }", description: "Dependencies of replay_builtins(). `storage` defaults to localStorage; a null snapshotter disables both commands." },
+		{ name: "ReplayStorage", kind: "type", signature: "{ get, set }", description: "Result-returning key/value transport for saved replays." },
+		{ name: "ReplayAttachPlayer", kind: "type", signature: "(doc: ReplayDoc) => Player", description: "Override for how a loaded input log is attached. Defaults to replay.play." },
+	],
+};
+
 export const sections: SubpathSection[] = [
 	{
 		subpath: "@f0rbit/forge",
@@ -36,6 +67,7 @@ export const sections: SubpathSection[] = [
 					{ name: "world.despawn_marked", kind: "function", signature: "(...markers: readonly Component<any>[]) => number", description: "Bulk-despawn every entity that has ALL of the given marker components. Snapshots before mutating; safe to call mid-iteration of unrelated queries. Returns count despawned." },
 					{ name: "world.query", kind: "function", signature: "<C>(cs: C, opts?: QueryOpts) => Query<C>", description: "Query the world. `Component<true>` markers are auto-elided from the yielded tuple, so the destructure shape is only the data components plus `Id`." },
 					{ name: "World", kind: "type", description: "Core ECS interface returned by world()." },
+					{ name: "WorldOpts", kind: "type", signature: "{ dev?: boolean }", description: "Options for world(). `dev` gates the mid-iteration mutation warning; defaults to is_dev()." },
 					{ name: "Component", kind: "type", signature: "Component<T>", description: "Branded descriptor pairing a name, key, and data type." },
 					{ name: "Id", kind: "type", description: "Branded number identifying an entity." },
 					{ name: "Query", kind: "type", signature: "Query<C>", description: "Iterable query result with .each and .collect helpers. Marker components are elided from the yielded tuple." },
@@ -97,8 +129,8 @@ export const sections: SubpathSection[] = [
 					{ name: "AnimEvent", kind: "type", description: "Anim event union — frame_changed, finished, looped." },
 					{ name: "AnimEventBuffer", kind: "type", description: "Per-tick buffer of animation events; cleared each schedule.tick." },
 					{ name: "AtlasFrame", kind: "type", description: "Single frame in an atlas — texture alias + duration." },
-					{ name: "AtlasRegistry", kind: "type", description: "Map of alias → AtlasSequences." },
-					{ name: "AtlasSequences", kind: "type", description: "Map of sequence name → AtlasFrame[]." },
+					{ name: "AtlasRegistry", kind: "type", description: "Map from alias to AtlasSequences." },
+					{ name: "AtlasSequences", kind: "type", description: "Map from sequence name to AtlasFrame[]." },
 				],
 			},
 			{
@@ -204,6 +236,8 @@ export const sections: SubpathSection[] = [
 					{ name: "ComponentInspection", kind: "type", description: "Per-component inspection row." },
 				],
 			},
+			time_controls,
+			replay_export,
 			{
 				name: "Palette",
 				description: "Command palette — register, search, run.",
@@ -308,6 +342,15 @@ export const sections: SubpathSection[] = [
 				],
 			},
 			{
+				name: "Coordinates",
+				description: "Canvas and world coordinate conversion on top of the camera.",
+				exports: [
+					{ name: "coord_transform", kind: "factory", signature: "(cam: Camera) => CoordTransform", description: "Snapshot the camera's current viewport into a transform. Build a new one after a resize." },
+					{ name: "event_to_world", kind: "function", signature: "(e: { clientX, clientY }, canvas: HTMLCanvasElement, cam: Camera) => { x, y }", description: "Convert a pointer or mouse event to world coords, handling the canvas rect and CSS-pixel-to-buffer scaling." },
+					{ name: "CoordTransform", kind: "type", signature: "{ scale, offset, view, canvas_to_world, world_to_canvas }", description: "Read-only transform returned by coord_transform()." },
+				],
+			},
+			{
 				name: "Render",
 				description: "Application + stage + overlay layers.",
 				exports: [
@@ -319,7 +362,7 @@ export const sections: SubpathSection[] = [
 			},
 			{
 				name: "Sprite",
-				description: "ECS↔PIXI sprite bridge.",
+				description: "Sprite bridge between ECS and PIXI.",
 				exports: [
 					{ name: "sprite_c", kind: "constant", signature: "Component<SpriteData>", description: "Per-entity sprite component (texture, frame, anchor, tint, scale, visibility)." },
 					{ name: "sprite_sync_system", kind: "factory", signature: "(opts: SpriteSystemOpts) => System", description: "System that syncs sprite_c to PIXI display objects each post-tick. Applies texture/frame, anchor, tint, scale, position, zIndex. Owns the `WeakMap<World, Map<Id, Sprite>>` keeping live PIXI nodes." },
@@ -387,6 +430,21 @@ export const sections: SubpathSection[] = [
 					{ name: "Inspection", kind: "type", description: "Inspector snapshot." },
 				],
 			},
+			time_controls,
+			{
+				name: "Debug surface",
+				description: "The `window.__forge` global plus /screenshot and /dump-state, wired by boot({ debug }).",
+				exports: [
+					{ name: "make_debug_surface", kind: "factory", signature: "(deps: DebugSurfaceDeps, opts: ResolvedDebugOpts) => DebugSurface", description: "Register /screenshot and /dump-state, and install window.__forge when `opts.global` is set. Does nothing when `opts.enabled` is false." },
+					{ name: "resolve_debug", kind: "function", signature: "(raw: boolean | DebugSurfaceOpts | undefined) => ResolvedDebugOpts", description: "Normalise the debug option. undefined or false disables everything; an object enables, with each flag on unless set false." },
+					{ name: "DebugSurfaceOpts", kind: "type", signature: "{ global?: boolean; screenshot?: boolean }", description: "Object form of the debug option." },
+					{ name: "ResolvedDebugOpts", kind: "type", signature: "{ enabled, global, screenshot }", description: "Output of resolve_debug()." },
+					{ name: "DebugSurface", kind: "type", signature: "{ dispose }", description: "Handle that unregisters the commands and removes the global." },
+					{ name: "DebugSurfaceDeps", kind: "type", signature: "{ world, res, schedule, time, rng, palette, screenshot }", description: "What make_debug_surface() wires together." },
+					{ name: "ForgeGlobal", kind: "type", signature: "{ world, res, schedule, time, rng, palette, screenshot }", description: "Shape of window.__forge." },
+				],
+			},
+			replay_export,
 		],
 	},
 	{
@@ -454,7 +512,7 @@ export const sections: SubpathSection[] = [
 				name: "Grid",
 				description: "Cell math factory + spatial methods on the returned `Grid` record.",
 				exports: [
-					{ name: "grid", kind: "factory", signature: "(opts: GridOpts) => Grid", description: "Build a Grid record bundling cell↔world conversion, key/unkey, neighbours, distances, and the spatial methods (line, line_of_sight, move_tile)." },
+					{ name: "grid", kind: "factory", signature: "(opts: GridOpts) => Grid", description: "Build a Grid record bundling conversion between cell and world, key/unkey, neighbours, distances, and the spatial methods (line, line_of_sight, move_tile)." },
 					{ name: "grid.line", kind: "function", signature: "(a: Cell, b: Cell) => Generator<Cell>", description: "Bresenham line generator yielding every cell from `a` to `b` inclusive. Method on `Grid` — call as `g.line(a, b)`." },
 					{ name: "grid.line_of_sight", kind: "function", signature: "(opts: FovOpts) => ReadonlySet<number>", description: "Symmetric Bresenham FOV — returns visible cell-keys from `opts.from` within Chebyshev radius. Method on `Grid` — call as `g.line_of_sight({...})`." },
 					{ name: "grid.lit_area", kind: "function", signature: "(opts: LightOpts) => Map<number, number>", description: "Gradient FOV — same Bresenham LOS test as `line_of_sight`, but returns a `Map<key, intensity>` where intensity is a float in [0, 1]. Default falloff is linear `1 - distance/radius`. Pass a custom `falloff` for quadratic / smoothstep / torch flicker. Origin is always 1.0." },
@@ -494,6 +552,7 @@ export const sections: SubpathSection[] = [
 				name: "Built-in presets",
 				description: "Each preset is a Bindings object covering keyboard + gamepad.",
 				exports: [
+					{ name: "presets", kind: "constant", signature: "{ movement_2d, movement_4way, movement_8way, platformer, twinstick, menu }", description: "The object holding every built-in preset." },
 					{ name: "presets.movement_2d", kind: "constant", signature: "Bindings", description: "2D analogue movement: move.x, move.y axes (WASD / arrows / left stick / d-pad). Renamed from `movement2d` in v0.3.0." },
 					{ name: "presets.movement_4way", kind: "constant", signature: "Bindings", description: "4-way digital-only movement: move.{left,right,up,down}. No axes — ideal for tile-step games. Renamed from `movement_4way_digital` in v0.3.0." },
 					{ name: "presets.movement_8way", kind: "constant", signature: "Bindings", description: "8-way digital movement: move.{left,right,up,down} digital + move.x, move.y axes. Renamed from `movement8way` in v0.3.0." },
@@ -582,8 +641,6 @@ const total_exports = sections.reduce(
 	(acc, s) => acc + s.categories.reduce((c, cat) => c + cat.exports.length, 0),
 	0,
 );
-
-export const anchor = (subpath: string): string => subpath.replace(/[^a-z0-9]/gi, "-").toLowerCase();
 
 export const sectionsBySubpath = new Map(sections.map(s => [s.subpath, s]));
 
